@@ -39,6 +39,19 @@ erDiagram
 - **Nunca `AUTORIZADO` sin CAE.** Un trigger diferido verifica al cerrar la transacción que exista el registro de autorización, y que coincida con el comprobante, el emisor, el punto de venta, el tipo y el número del intento.
 - **El último número de una secuencia no retrocede.**
 
+## Barrido de trabajo atrasado (el único agujero en el aislamiento)
+
+Un worker que reprocesa pendientes tiene que saber **qué instituciones tienen trabajo**, y con RLS `FORCE` la aplicación no ve ninguna fila sin `app.organizacion_id`.
+En vez de darle `BYPASSRLS` a la aplicación (que dejaría sin efecto el aislamiento ante un error de código), la migración `0003` abre **un solo agujero, mínimo y auditable**:
+
+- un rol `facturacion_barrido` sin login y sin `BYPASSRLS`, que solo puede **leer cinco columnas** de `comprobantes` (`organizacion_id`, `id`, `estado`, `creado_en`, `actualizado_en`), con una política de lectura propia;
+- una función `facturacion.comprobantes_para_reprocesar(limite, antiguedad_segundos)`, `SECURITY DEFINER` a nombre de ese rol y con `search_path` fijo, que devuelve **solo** `(organizacion_id, comprobante_id, estado)` de lo que `procesarPendientes` retoma (`PENDIENTE`, `ENVIANDO`, `RESULTADO_INCIERTO`; no `REVISION_REQUERIDA`, que espera a una persona), con el límite acotado entre 1 y 1000;
+- la aplicación puede **ejecutar** la función y nada más: no es miembro del rol, así que no puede usarlo con `SET ROLE`. `PUBLIC` no puede ejecutarla.
+
+Requisitos de quien corre la migración: poder crear roles y ser miembro de `facturacion_barrido` (un superusuario cumple; con `CREATEROLE` alcanza si creó el rol). Los tests verifican la función y también que no abre más de lo debido
+(12 pruebas, y 10 mutaciones sobre la migración que ponen rojo al menos una); el caso de `SET ROLE` denegado a un usuario de login real se prueba contra Postgres real en `@app/billing-worker`
+(PGlite no revierte `SET LOCAL SESSION AUTHORIZATION`).
+
 ## Datos fiscales del emisor
 
 `emisores` guarda, además del CUIT y la razón social, lo que hace falta para imprimir el comprobante y que ARCA no devuelve:
