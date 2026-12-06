@@ -494,7 +494,7 @@ export class ArcaSim {
     const detBase = `<Concepto>${d.concepto}</Concepto><DocTipo>${d.docTipo}</DocTipo><DocNro>${d.docNro}</DocNro><CbteDesde>${d.cbteNro}</CbteDesde><CbteHasta>${d.cbteNro}</CbteHasta><CbteFch>${d.cbteFch ?? fecha}</CbteFch>`;
 
     if (rechazos.length > 0) {
-      return `${cabResp("R")}<FeDetResp><FEDetResponse>${detBase}<Resultado>R</Resultado><CAE></CAE>${obsXml(rechazos)}</FEDetResponse></FeDetResp>`;
+      return `${cabResp("R")}<FeDetResp><FECAEDetResponse>${detBase}<Resultado>R</Resultado><CAE></CAE>${obsXml(rechazos)}</FECAEDetResponse></FeDetResp>`;
     }
 
     // Aprobado: ARCA registra el comprobante y avanza la numeración.
@@ -504,7 +504,7 @@ export class ArcaSim {
     this.autorizados.set(`${em.cuit}:${ptoVta}:${tipoId}:${d.cbteNro}`, registro);
     this.ultimos.set(`${em.cuit}:${ptoVta}:${tipoId}`, d.cbteNro);
     const conObs = falla?.tipo === "aprobar-con-observaciones" ? falla.obs : [];
-    return `${cabResp("A")}<FeDetResp><FEDetResponse>${detBase}<Resultado>A</Resultado><CAE>${cae}</CAE><CAEFchVto>${caeVto}</CAEFchVto>${obsXml(conObs)}</FEDetResponse></FeDetResp>`;
+    return `${cabResp("A")}<FeDetResp><FECAEDetResponse>${detBase}<Resultado>A</Resultado><CAE>${cae}</CAE><CAEFchVto>${caeVto}</CAEFchVto>${obsXml(conObs)}</FECAEDetResponse></FeDetResp>`;
   }
 }
 

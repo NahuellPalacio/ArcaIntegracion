@@ -5,6 +5,8 @@
  *
  *   ARCA_CUIT=... ARCA_CERT=... ARCA_KEY=... ARCA_PTO_VTA=1 pnpm sondeo
  *   (opcional) ARCA_PTOS_EXTRA=2,99,12345   también prueba esos puntos de venta con un tipo
+ *
+ * Reutiliza el ticket guardado; si no hay uno vigente se detiene sin llamar a ARCA (pedirlo exige ARCA_PERMITIR_LOGIN=1, ver _comun.ts).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

@@ -101,7 +101,8 @@ export interface ComprobanteConsultado {
   caeFchVto?: string;
   fchProceso?: string;
   observaciones: CodeMsg[];
-  /** El manual 4.8 no incluye CondicionIVAReceptorId en la respuesta de FECompConsultar. */
+  /** La respuesta REAL de homologación (2026-12-06) sí trae CondicionIVAReceptorId, aunque el manual 4.8 no lo documenta. */
+  condicionIvaReceptorId?: string;
   raw: XmlNode;
 }
 
@@ -274,6 +275,7 @@ export class Wsfev1Client {
       impIVA: str(g, "ImpIVA"),
       monId: str(g, "MonId"),
       monCotiz: str(g, "MonCotiz"),
+      condicionIvaReceptorId: str(g, "CondicionIVAReceptorId"),
       resultado: str(g, "Resultado"),
       cae: str(g, "CodAutorizacion"),
       caeFchVto: str(g, "FchVto"),
@@ -347,7 +349,7 @@ export function parseCaeResult(node: XmlNode): CaeResult {
   const events = collectCodeMsg(node["Events"]);
   const cab = isNode(node["FeCabResp"]) ? node["FeCabResp"] : undefined;
   const detWrap = isNode(node["FeDetResp"]) ? node["FeDetResp"] : undefined;
-  const det = asArray(detWrap?.["FEDetResponse"]).find(isNode);
+  const det = asArray(detWrap?.["FECAEDetResponse"]).find(isNode);
 
   const cabRes = str(cab, "Resultado");
   const detRes = str(det, "Resultado");

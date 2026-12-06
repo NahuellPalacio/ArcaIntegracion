@@ -23,9 +23,26 @@ Adaptador de ARCA (WSAA + WSFEv1 v4.8). No depende de NestJS ni de la base de da
 - **No existe la clase M**: los códigos 51 a 54 son comprobantes A con leyenda "Operación Sujeta a Retención". La Factura E (19/20/21) no figura en el catálogo de WSFEv1.
 - **`FECompUltimoAutorizado` responde `0` para cualquier punto de venta (1, 2, 99, 12345) y para los 36 tipos**, esté o no registrado: no sirve para saber qué puede emitir un CUIT. (`scripts/sondeo-tipos.ts`.)
 
+## Verificado emitiendo en homologación (2026-12-06)
+
+Una Factura C (tipo 11, punto de venta 1, consumidor final) fue aprobada por `FECAESolicitar` y `FECompConsultar` devolvió el mismo comprobante. Las respuestas reales están en `test/fixtures/` (CUIT redactado) y `test/respuestas-reales.test.ts` las parsea:
+
+- **El detalle de `FECAESolicitar` es `FeDetResp → FECAEDetResponse`** (no `FEDetResponse`: error que compartían el parser y el simulador). Trae `Resultado`, `CAE`, `CAEFchVto`, `CbteDesde`/`CbteHasta`/`CbteFch`; la cabecera trae `FchProceso`, `Reproceso` y `Resultado`.
+- Una aprobación limpia **no trae `Observaciones`**.
+- **`FECompConsultar`**: `ResultGet` con el CAE en `CodAutorizacion`, el vencimiento en `FchVto`, importes **sin decimales** (`1000`) y `CondicionIVAReceptorId` (el manual 4.8 no lo documenta).
+- ARCA aceptó emitir en el punto de venta 1 aunque `FEParamGetPtosVenta` lo devuelve vacío.
+
+Un rechazo llega con `Resultado R`, `<CAE />` vacío y el motivo en uno de **dos lugares distintos**, y el parser lee ambos:
+- `<Errors><Err><Code>…</Code><Msg>…</Msg></Err></Errors>` al final del resultado, fuera del detalle (visto: `10016`).
+- `<Observaciones><Obs><Code>…</Code><Msg>…</Msg></Obs></Observaciones>` dentro de `FECAEDetResponse` (visto: `10242`).
+
+Una aprobación **con observaciones** trae `Resultado A`, el CAE y `<Observaciones><Obs>` dentro del detalle (visto: `10017`, receptor de una Factura A que no figura en los padrones). La observación informa, no rechaza.
+
+ARCA aceptó una Factura B y una C del mismo CUIT, y aprobó un `DocTipo 80` con CUIT de dígito verificador inválido sin observaciones (en una Factura C; en una A, ARCA sí observó que el CUIT no estaba en los padrones). También aceptó el formato del pedido con `CbtesAsoc` (nota de crédito), `Tributos` + `Iva` con dos alícuotas, y las fechas de servicio (concepto 2).
+
 ## Qué falta validar contra homologación
 
-El formato real de `Observaciones`, `FECAESolicitar` y `FECompConsultar` (hace falta emitir al menos un comprobante de prueba), cómo trata ARCA un punto de venta no registrado al emitir, y qué tipos admite cada condición de emisor. El simulador (`@app/arca-sim`) modela eso de memoria del manual.
+Otros códigos de rechazo y observaciones (solo se vieron `10016` y `10242`), y qué tipos admite cada condición de emisor en producción (en homologación, este CUIT emitió B y C). El simulador (`@app/arca-sim`) modela eso de memoria del manual.
 
 ```
 ARCA_CUIT=... ARCA_CERT=./homo.crt ARCA_KEY=./homo.key ARCA_PTO_VTA=1 ARCA_CBTE_TIPO=11 pnpm smoke
@@ -35,3 +52,15 @@ ARCA_CAPTURAR=1 ...                      # además guarda las respuestas en cert
 `pnpm sondeo` (solo lectura) pregunta el último autorizado de cada tipo del catálogo y guarda el resultado en `certs/sondeo-tipos-homologacion.json`.
 
 El script **no emite comprobantes**. Guarda el ticket en `certs/ticket-homologacion.json` (en `.gitignore`) y lo reutiliza; cada paso se informa por separado.
+
+### Protecciones del ticket (scripts)
+
+ARCA da un solo ticket de 12 h por certificado y servicio, y si se pierde hay que esperar a que venza. Por eso los scripts (`src/ticket-archivo.ts`):
+
+- **No piden un ticket nuevo sin permiso.** Si no hay un ticket vigente guardado, se detienen antes de llamar a ARCA (código de salida 3). Para pedirlo a propósito: `ARCA_PERMITIR_LOGIN=1`. El permiso autoriza, no obliga: con un ticket vigente no se hace login.
+- **Guardan de forma segura.** Archivo temporal + renombrado, y se vuelve a leer lo escrito. Además dejan una copia en `ticket-homologacion.json.bak`; si el principal se daña, se usa la copia.
+- **Si no se puede guardar, frenan** (código 4) e intentan dejar una copia de emergencia en la carpeta temporal del sistema; el mensaje dice dónde.
+- **Un archivo dañado no cuenta como "sin ticket"**: se informa y no se pide otro por las dudas.
+- **Sin margen de renovación.** Un ticket es vigente hasta que vence: pedir otro antes da `coe.alreadyAuthenticated`.
+
+El formato del archivo es el JSON del ticket, igual que antes: uno copiado desde otra PC sirve tal cual. Tests: `test/ticket-archivo.test.ts`.

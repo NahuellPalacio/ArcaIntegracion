@@ -18,7 +18,7 @@ const caeResp = (cabRes: string, det: string, extra = "") =>
   soap(
     `<FECAESolicitarResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECAESolicitarResult>` +
       `<FeCabResp><Cuit>30123456789</Cuit><PtoVta>2</PtoVta><CbteTipo>11</CbteTipo><FchProceso>20261201101500</FchProceso><CantReg>1</CantReg><Resultado>${cabRes}</Resultado></FeCabResp>` +
-      `<FeDetResp><FEDetResponse>${det}</FEDetResponse></FeDetResp>${extra}</FECAESolicitarResult></FECAESolicitarResponse>`,
+      `<FeDetResp><FECAEDetResponse>${det}</FECAEDetResponse></FeDetResp>${extra}</FECAESolicitarResult></FECAESolicitarResponse>`,
   );
 
 describe("armado del request FECAESolicitar", () => {
