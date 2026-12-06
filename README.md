@@ -61,8 +61,13 @@ cualquier punto de venta.
 - Notas de débito, comprobantes en moneda extranjera, y los tipos FCE MiPyME y de uso especial.
 - Que el QR se escanee con un celular y con el validador de ARCA (decodifica bien, pero no se escaneó con la app).
 
-**No verificado, depende de un Postgres real:** el bloqueo entre conexiones (`FOR UPDATE`, advisory locks, carreras sobre
-índices únicos). PGlite tiene una sola conexión, así que esas rutas no se ejercitan.
+**Verificado contra un Postgres real (18, con un pool de conexiones) y el ARCA simulado:** 7 pruebas de concurrencia (`pnpm --filter @app/billing-core test:pg`,
+sin Docker): 8 comprobantes de la misma secuencia a la vez, la misma clave de idempotencia y claves distintas sobre el mismo comprobante,
+un solo login con muchas conexiones, 3 workers simultáneos y aislamiento entre instituciones con conexiones reutilizadas. No se encontró ningún
+defecto. Rompiendo a propósito las protecciones, las pruebas detectan el advisory lock del ticket y el `FOR UPDATE` al reservar el número (carreras
+que PGlite, con una sola conexión, no puede ver). **No detectan** el `FOR UPDATE` de `sincronizarSecuencia` ni los índices únicos parciales
+(`solicitudes_una_activa_uk`, `intentos_secuencia_abierta_uk`): probablemente son defensas redundantes con otras capas, pero no está probado.
+Y es el simulador de ARCA, no ARCA: lo que se ejercita es la base y el orquestador.
 
 ## Secretos
 

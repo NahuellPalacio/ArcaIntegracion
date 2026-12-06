@@ -61,10 +61,19 @@ Incluye la **matriz de 3 condiciones de emisor × 27 tipos**, donde cada comprob
 se decodifica (el QR leído del PDF coincide con lo que ARCA tiene). Las pruebas de mutación hechas durante el desarrollo
 (romper a propósito la espera de secuencia, el manejo de lo incierto y la comparación al conciliar) se ponen rojas.
 
+**Concurrencia contra un Postgres real.** PGlite tiene una sola conexión, así que `test/concurrencia-postgres.test.ts` usa un Postgres real con un
+pool de conexiones. `pnpm test:pg` (desde esta carpeta) levanta un clúster **descartable** con los binarios de un Postgres ya instalado (`initdb`, sin Docker,
+en su propio puerto, autenticación `trust` solo en localhost; `pnpm pg:stop` lo apaga y `pnpm pg:clean` borra sus datos) y corre las 7 pruebas. Con otro
+Postgres: `TEST_DATABASE_URL=postgres://… pnpm test` (necesita permiso para crear bases). Sin esa variable se saltean y `pnpm test` no cambia.
+Cubren: 8 comprobantes de la misma secuencia a la vez (sin duplicar ni saltear números ni reenviar), la misma clave de idempotencia desde 6 conexiones,
+claves distintas sobre el mismo comprobante, un solo login con muchas conexiones (advisory lock), 3 workers simultáneos y aislamiento entre instituciones
+con conexiones reutilizadas. Rompiendo a propósito el advisory lock y el `FOR UPDATE` de la reserva del número, se ponen rojas; **no** detectan el
+`FOR UPDATE` de `sincronizarSecuencia` ni los índices únicos parciales (probablemente defensas redundantes; no está probado).
+
 ## Límites conocidos
 
-- **PGlite tiene una sola conexión**: no ejercita el bloqueo real entre conexiones (`FOR UPDATE`, advisory locks, carreras
-  sobre índices únicos). La lógica está pensada para eso, pero hay que probarla contra un Postgres real antes de producción.
+- **La concurrencia real está probada solo contra el ARCA simulado y un clúster descartable** (ver arriba). Falta probarla contra el Postgres del despliegue
+  (con un pooler como pgBouncer, si lo hay) y contra ARCA real.
 - No hay worker: `procesarPendientes` hay que invocarlo (cron, pg-boss). Procesa por orden de creación del comprobante.
 - Si ARCA rechaza un token que nosotros creemos vigente, hoy no se invalida el ticket guardado.
 - Retención de `respuesta_cruda` y `payload_enviado` (datos personales del receptor): sin decidir (ver `@app/billing-db`).

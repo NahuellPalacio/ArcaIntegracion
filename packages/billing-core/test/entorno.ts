@@ -6,6 +6,7 @@ import { emisores, withOrg, type KeyRing } from "@app/billing-db";
 import { facturaDelGrupo, muestra } from "@app/billing-pdf";
 import { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
+import type { PgDatabase } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pglite";
 import {
   AlmacenMemoria,
@@ -19,7 +20,9 @@ import {
   type Tx,
 } from "../src";
 
-export type Db = Awaited<ReturnType<typeof crearDb>>;
+/** Cualquier Postgres vía Drizzle: PGlite (una sola conexión, para la mayoría de las pruebas) o un Postgres real con un pool de conexiones. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Db = PgDatabase<any, any, any>;
 
 /** Postgres real (WASM) con las migraciones de @app/billing-db aplicadas en orden, como en producción. */
 export async function crearDb() {
