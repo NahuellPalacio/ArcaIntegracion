@@ -18,10 +18,16 @@ import {
 } from "@app/billing-core";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { ZodError } from "zod";
+import { ErrorAutenticacion, exigir, type Autenticador, type Permiso } from "./auth";
 import { borradorSchema, fallaSchema, pendientesSchema, revisionSchema, secuenciaSchema, ultimoSimSchema } from "./esquemas";
 
 export interface OpcionesApp {
   ctx: Contexto;
+  /**
+   * Cómo se sabe quién llama. Obligatorio a propósito: una API sin autenticación no es un valor por defecto aceptable.
+   * Producción: `autenticadorDesdeEntorno()` (JWT). Desarrollo y pruebas: `autenticacionDev()`.
+   */
+  auth: Autenticador;
   /** Solo en desarrollo: habilita /dev/sim/* para programar fallas del ARCA simulado. */
   sim?: ArcaSim;
   logger?: boolean;
@@ -39,18 +45,6 @@ class ErrorHttp extends Error {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * ⚠ SOLO DESARROLLO. La identidad llega en cabeceras sin ninguna verificación. La app real tiene que reemplazar esto
- * por su autenticación y derivar la institución y el usuario de la sesión, nunca de lo que mande el cliente.
- */
-function identidad(req: FastifyRequest): { org: string; usuario: string } {
-  const org = req.headers["x-organizacion-id"];
-  const usuario = req.headers["x-usuario-id"];
-  if (typeof org !== "string" || !UUID.test(org)) throw new ErrorHttp(401, "SIN_IDENTIDAD", "Falta la cabecera x-organizacion-id (uuid)");
-  if (typeof usuario !== "string" || !UUID.test(usuario)) throw new ErrorHttp(401, "SIN_IDENTIDAD", "Falta la cabecera x-usuario-id (uuid)");
-  return { org, usuario };
-}
-
 const idDe = (req: FastifyRequest): string => {
   const { id } = req.params as { id: string };
   if (!UUID.test(id)) throw new ErrorHttp(400, "PEDIDO_INVALIDO", "El id debe ser un uuid");
@@ -63,8 +57,21 @@ const TERMINAL = new Set(["AUTORIZADO", "RECHAZADO"]);
 export function crearApp(o: OpcionesApp): FastifyInstance {
   const app = Fastify({ logger: o.logger ?? false, bodyLimit: 1_000_000 });
   const { ctx, sim } = o;
+  // Las rutas /dev/sim/* no piden autenticación: no pueden existir en producción.
+  if (sim && process.env["NODE_ENV"] === "production") throw new Error("El ARCA simulado (/dev/sim/*) no se puede montar con NODE_ENV=production.");
+
+  /** Autentica (401 si no hay identidad verificada) y autoriza (403 si el token no trae el permiso). */
+  const quien = async (req: FastifyRequest, permiso: Permiso) => {
+    const i = await o.auth(req);
+    exigir(i, permiso);
+    return i;
+  };
 
   app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, req, reply) => {
+    if (err instanceof ErrorAutenticacion) {
+      if (err.status === 401) reply.header("WWW-Authenticate", 'Bearer realm="facturacion"');
+      return reply.code(err.status).send({ codigo: err.codigo, mensaje: err.message });
+    }
     if (err instanceof ErrorHttp) return reply.code(err.status).send({ codigo: err.codigo, mensaje: err.message });
     if (err instanceof ZodError) {
       return reply.code(400).send({ codigo: "PEDIDO_INVALIDO", mensaje: "El pedido no es válido", detalle: err.issues.map((i) => ({ campo: i.path.join("."), problema: i.message })) });
@@ -86,19 +93,19 @@ export function crearApp(o: OpcionesApp): FastifyInstance {
 
   // ----- Comprobantes ---------------------------------------------------------------------------
   app.post("/comprobantes", async (req, reply) => {
-    const { org, usuario } = identidad(req);
+    const { org, usuario } = await quien(req, "emitir");
     const datos = borradorSchema.parse(req.body);
     const c = await crearBorrador(ctx, org, { ...datos, creadoPor: usuario });
     return reply.code(201).send({ id: c.id, estado: c.estado, hashContenido: c.hashContenido });
   });
 
   app.get("/comprobantes/:id", async (req) => {
-    const { org } = identidad(req);
+    const { org } = await quien(req, "leer");
     return leerResultado(ctx, org, idDe(req));
   });
 
   app.post("/comprobantes/:id/emitir", async (req, reply) => {
-    const { org, usuario } = identidad(req);
+    const { org, usuario } = await quien(req, "emitir");
     const clave = req.headers["idempotency-key"];
     if (typeof clave !== "string" || clave.length < 1 || clave.length > 255) {
       throw new ErrorHttp(400, "PEDIDO_INVALIDO", "Falta la cabecera Idempotency-Key (1 a 255 caracteres)");
@@ -108,19 +115,19 @@ export function crearApp(o: OpcionesApp): FastifyInstance {
   });
 
   app.post("/comprobantes/:id/conciliar", async (req, reply) => {
-    const { org } = identidad(req);
+    const { org } = await quien(req, "emitir");
     const r = await conciliar(ctx, org, idDe(req));
     return reply.code(TERMINAL.has(r.estado) ? 200 : 202).send(r);
   });
 
   app.post("/comprobantes/:id/revision", async (req) => {
-    const { org, usuario } = identidad(req);
+    const { org, usuario } = await quien(req, "administrar");
     const b = revisionSchema.parse(req.body);
     return resolverRevision(ctx, { org, comprobanteId: idDe(req), decision: b.decision, motivo: b.motivo, actor: usuario });
   });
 
   app.get("/comprobantes/:id/pdf", async (req, reply) => {
-    const { org } = identidad(req);
+    const { org } = await quien(req, "leer");
     const id = idDe(req);
     await leerResultado(ctx, org, id); // 404 si no existe o es de otra institución
     const doc = await leerDocumento(ctx, org, id);
@@ -134,20 +141,20 @@ export function crearApp(o: OpcionesApp): FastifyInstance {
 
   /** Regenera el PDF desde la autorización, sin volver a ARCA (p. ej. después de completar los datos fiscales del emisor). */
   app.post("/comprobantes/:id/pdf", async (req) => {
-    const { org } = identidad(req);
+    const { org } = await quien(req, "emitir");
     return generarDocumento(ctx, org, idDe(req));
   });
 
   // ----- Operación -----------------------------------------------------------------------------
   /** Lo que correría un worker (pg-boss en producción). */
   app.post("/procesar-pendientes", async (req) => {
-    const { org } = identidad(req);
+    const { org } = await quien(req, "administrar");
     const { limite } = pendientesSchema.parse(req.body ?? {});
     return procesarPendientes(ctx, org, limite);
   });
 
   app.post("/secuencias/sincronizar", async (req) => {
-    const { org } = identidad(req);
+    const { org } = await quien(req, "administrar");
     const b = secuenciaSchema.parse(req.body);
     return sincronizarSecuencia(ctx, { org, emisorId: b.emisorId, puntoVenta: b.puntoVenta, tipoComprobante: b.tipoComprobante });
   });

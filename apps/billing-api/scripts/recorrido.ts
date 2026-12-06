@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { autorizaciones } from "@app/billing-db";
 import { eq } from "drizzle-orm";
 import { crearApp } from "../src/app";
+import { autenticacionDev } from "../src/auth";
 import { cuerpoDeMuestra, facturaDelGrupo } from "../src/cuerpo-muestra";
 import { crearEntornoDev } from "../src/entorno-dev";
 
@@ -21,7 +22,7 @@ mkdirSync(salida, { recursive: true });
 const hoy = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
 
 const e = await crearEntornoDev();
-const app = crearApp({ ctx: e.ctx, sim: e.sim });
+const app = crearApp({ ctx: e.ctx, auth: autenticacionDev(), sim: e.sim });
 const headers = { "x-organizacion-id": e.org, "x-usuario-id": randomUUID() };
 
 interface Fila { paso: string; tipo: string; estado: string; numero: string; cae: string; nota: string }

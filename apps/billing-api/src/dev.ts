@@ -7,13 +7,14 @@
  */
 import { randomUUID } from "node:crypto";
 import { crearApp } from "./app";
+import { autenticacionDev } from "./auth";
 import { crearEntornoDev } from "./entorno-dev";
 
 const puerto = Number(process.env["PORT"] ?? 3000);
 const puertoSim = Number(process.env["SIM_PORT"] ?? 4010);
 
 const e = await crearEntornoDev({ http: { puerto: puertoSim } });
-const app = crearApp({ ctx: e.ctx, sim: e.sim, logger: { level: "info" } as never });
+const app = crearApp({ ctx: e.ctx, auth: autenticacionDev(), sim: e.sim, logger: { level: "info" } as never });
 await app.listen({ port: puerto, host: "127.0.0.1" });
 
 const usuario = randomUUID();

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { crearApp } from "../src/app";
+import { autenticacionDev } from "../src/auth";
 import { crear, crearBanco, cuerpoDe, emitir, facturaDelGrupo, type Banco } from "./helpers";
 
 let b: Banco;
@@ -16,7 +17,7 @@ describe("identidad", () => {
   it("sin cabeceras de identidad no se atiende nada", async () => {
     const r = await b.app.inject({ method: "POST", url: "/comprobantes", payload: cuerpoDe(b.emisorId, 6) });
     expect(r.statusCode).toBe(401);
-    expect(r.json().codigo).toBe("SIN_IDENTIDAD");
+    expect(r.json().codigo).toBe("NO_AUTENTICADO");
     expect((await get("/comprobantes/" + randomUUID(), { "x-organizacion-id": "no-es-uuid", "x-usuario-id": randomUUID() })).statusCode).toBe(401);
   });
 
@@ -99,7 +100,7 @@ describe("validación y errores", () => {
   });
 
   it("los errores internos no filtran detalles", async () => {
-    const app = crearApp({ ctx: { ...b.ctx, transaccion: async () => { throw new Error("clave-secreta-de-la-base"); } } });
+    const app = crearApp({ auth: autenticacionDev(), ctx: { ...b.ctx, transaccion: async () => { throw new Error("clave-secreta-de-la-base"); } } });
     const r = await app.inject({ method: "GET", url: `/comprobantes/${randomUUID()}`, headers: b.headers });
     expect(r.statusCode).toBe(500);
     expect(r.json()).toEqual({ codigo: "ERROR_INTERNO", mensaje: "Error interno" });
@@ -173,7 +174,7 @@ describe("fallas de ARCA a través de la API", () => {
   });
 
   it("sin simulador las rutas /dev no existen", async () => {
-    const sinSim = crearApp({ ctx: b.ctx });
+    const sinSim = crearApp({ ctx: b.ctx, auth: autenticacionDev() });
     expect((await sinSim.inject({ method: "GET", url: "/dev/sim/llamadas" })).statusCode).toBe(404);
   });
 });

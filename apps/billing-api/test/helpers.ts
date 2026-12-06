@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { crearApp } from "../src/app";
+import { autenticacionDev } from "../src/auth";
 import { cuerpoDeMuestra, facturaDelGrupo } from "../src/cuerpo-muestra";
 import { crearEntornoDev, type OpcionesEntornoDev } from "../src/entorno-dev";
 
@@ -11,7 +12,7 @@ export const HOY = new Date("2026-12-04T15:00:00Z");
 
 export async function crearBanco(o: OpcionesEntornoDev = {}, conSim = true) {
   const e = await crearEntornoDev({ ahora: () => HOY, ...o });
-  const app = crearApp({ ctx: e.ctx, sim: conSim ? e.sim : undefined });
+  const app = crearApp({ ctx: e.ctx, auth: autenticacionDev(), sim: conSim ? e.sim : undefined });
   const headers = { "x-organizacion-id": e.org, "x-usuario-id": randomUUID() };
   return { ...e, app, headers };
 }
