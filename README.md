@@ -7,6 +7,7 @@ Monorepo pnpm. Todo se puede probar sin certificado ni conexión a ARCA.
 | [`@app/arca`](packages/arca) | Adaptador de ARCA: WSAA (firma CMS) y WSFEv1 v4.8. |
 | [`@app/billing-db`](packages/billing-db) | Modelo de datos con RLS por institución, idempotencia, inmutabilidad y transiciones de estado. |
 | [`@app/billing-pdf`](packages/billing-pdf) | PDF y QR de los 27 tipos de comprobante. |
+| [`@app/billing-almacen-s3`](packages/billing-almacen-s3) | Almacén de PDF en un servicio compatible con S3: escritura única, sha256, cifrado. |
 | [`@app/arca-sim`](packages/arca-sim) | ARCA simulado (WSAA + WSFEv1) con fallas programables. **Es un modelo, no ARCA.** |
 | [`@app/billing-core`](packages/billing-core) | El orquestador de la emisión: idempotencia, resultado incierto, conciliación, numeración, PDF. |
 | [`@app/billing-api`](apps/billing-api) | API HTTP mínima para probar todo. |

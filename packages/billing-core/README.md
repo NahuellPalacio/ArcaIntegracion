@@ -50,7 +50,7 @@ Un error de cabecera de otro tipo (p. ej. punto de venta no habilitado) es un re
 | `resolverRevision`, `sincronizarSecuencia` | Operación humana sobre lo que quedó en revisión. |
 | `generarDocumento`, `leerDocumento` | PDF y QR (de `@app/billing-pdf`), con verificación de integridad por sha256. |
 | `registrarCredencial`, `DbTicketStore`, `crearFabricaGateway` | Certificado y clave cifrados (AES-256-GCM) y ticket de WSAA en la base, con lock de Postgres. |
-| `AlmacenMemoria`, `AlmacenDisco` | Dónde se guardan los PDF. Producción: S3/GCS. |
+| `AlmacenMemoria`, `AlmacenDisco` | Dónde se guardan los PDF (pruebas). Producción: `AlmacenS3` de [`@app/billing-almacen-s3`](../billing-almacen-s3). |
 
 El `Contexto` inyecta la transacción (`withOrg` + rol `app_facturacion`), el gateway de ARCA, el almacén y el reloj.
 
