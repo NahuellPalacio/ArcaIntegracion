@@ -8,11 +8,13 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./migraciones": {
       "types": "./dist/migraciones.d.ts",
-      "import": "./dist/migraciones.js"
+      "import": "./dist/migraciones.js",
+      "default": "./dist/migraciones.js"
     },
     "./package.json": "./package.json"
   },
