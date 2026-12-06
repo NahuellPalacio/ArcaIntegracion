@@ -5,7 +5,7 @@
  * No usa Docker ni toca ningún Postgres instalado: crea un clúster propio con `initdb`, con los binarios de un Postgres que ya
  * esté en la máquina, en su propio puerto y con autenticación `trust` solo en localhost. Sin contraseñas ni credenciales.
  *
- *   node scripts/pg-temporal.mjs test     levanta el clúster y corre las pruebas de concurrencia contra él (pnpm test:pg)
+ *   node scripts/pg-temporal.mjs test [archivos…]   levanta el clúster y corre las pruebas contra él (pnpm test:pg); sin archivos, todas las del paquete
  *   node scripts/pg-temporal.mjs start    levanta el clúster (lo crea si no existe) e imprime la URL
  *   node scripts/pg-temporal.mjs stop     lo apaga
  *   node scripts/pg-temporal.mjs clean    lo apaga y borra sus datos
@@ -61,10 +61,11 @@ if (cmd === "start" || cmd === "test") {
     console.log(URL_BASE);
     process.exit(0);
   }
-  // test: las pruebas de concurrencia contra este clúster; el clúster queda arriba para volver a correrlas (pnpm pg:stop lo apaga)
+  // test: las pruebas contra este clúster, desde el paquete donde se corre (billing-core, billing-worker...); el clúster queda arriba
+  // para volver a correrlas (pnpm pg:stop lo apaga)
   const vitest = join(process.cwd(), "node_modules", "vitest", "vitest.mjs");
-  if (!existsSync(vitest)) fallar("Corré este comando desde packages/billing-core (no encuentro node_modules/vitest).");
-  const r = spawnSync(process.execPath, [vitest, "run", "test/concurrencia-postgres.test.ts"], { stdio: "inherit", env: { ...process.env, TEST_DATABASE_URL: URL_BASE } });
+  if (!existsSync(vitest)) fallar("Corré este comando desde la carpeta de un paquete (no encuentro node_modules/vitest).");
+  const r = spawnSync(process.execPath, [vitest, "run", ...process.argv.slice(3)], { stdio: "inherit", env: { ...process.env, TEST_DATABASE_URL: URL_BASE } });
   process.exit(r.status ?? 1);
 } else {
   if (corriendo()) {

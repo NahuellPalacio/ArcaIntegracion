@@ -8,7 +8,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "test:pg": "node scripts/pg-temporal.mjs test",
+    "test:pg": "node scripts/pg-temporal.mjs test test/concurrencia-postgres.test.ts",
     "pg:start": "node scripts/pg-temporal.mjs start",
     "pg:stop": "node scripts/pg-temporal.mjs stop",
     "pg:clean": "node scripts/pg-temporal.mjs clean"
