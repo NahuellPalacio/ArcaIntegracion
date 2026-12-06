@@ -258,6 +258,49 @@ describe("recuperar un comprobante que ARCA ya autorizó (solo lectura)", () => 
   });
 });
 
+describe("servicios (concepto 2 y 3)", () => {
+  it("el plan agrega las fechas del servicio (hoy) y del pago (a 10 días) y no llama a ARCA", async () => {
+    const inf = await ejecutarEmision({ ...base, concepto: 2 });
+    const hoy = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10).replace(/-/g, "");
+    const pago = new Date(Date.parse(`${hoy.slice(0, 4)}-${hoy.slice(4, 6)}-${hoy.slice(6, 8)}T00:00:00Z`) + 10 * 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
+    expect(inf.plan.solicitud).toMatchObject({ concepto: 2, fchServDesde: hoy, fchServHasta: hoy, fchVtoPago: pago });
+    expect(sim.llamadas).toHaveLength(0);
+  });
+
+  it.each([2, 3] as const)("una Factura B de concepto %i se emite y genera su PDF", async (concepto) => {
+    const inf = await ejecutarEmision({ ...base, concepto, permitirEmision: true, permitirLogin: true });
+    expect(inf.resultado).toMatchObject({ estado: "AUTORIZADO", numero: 1, documento: { estado: "DISPONIBLE" } });
+    expect(inf.coincide).toBe(true);
+    expect(inf.plan.solicitud["concepto"]).toBe(concepto);
+    expect(readFileSync(inf.archivos.pdf!).subarray(0, 5).toString("latin1")).toBe("%PDF-");
+  });
+
+  it("sin concepto, la muestra de productos no lleva fechas de servicio", async () => {
+    const inf = await ejecutarEmision(base);
+    expect(inf.plan.solicitud).toMatchObject({ concepto: 1 });
+    expect(inf.plan.solicitud["fchServDesde"]).toBeUndefined();
+  });
+});
+
+describe("notas de crédito y tributos", () => {
+  it("una nota de crédito lleva el comprobante que corrige (CbtesAsoc) y se emite después de la factura", async () => {
+    const fa = await ejecutarEmision({ ...base, permitirEmision: true, permitirLogin: true });
+    const nc = await ejecutarEmision({ ...base, tipoComprobante: 8, asociadoNro: fa.resultado!.numero, permitirEmision: true });
+    expect(nc.plan.solicitud["cbtesAsoc"]).toEqual([{ tipo: 6, ptoVta: 1, nro: 1 }]);
+    expect(nc.resultado).toMatchObject({ estado: "AUTORIZADO", numero: 1, documento: { estado: "DISPONIBLE" } });
+    expect(sim.todosLosAutorizados().map((a) => `${a.tipo}:${a.nro}`).sort()).toEqual(["6:1", "8:1"]);
+  });
+
+  it("una Factura A con dos alícuotas de IVA y una percepción lleva el IVA y los tributos discriminados", async () => {
+    const inf = await ejecutarEmision({ ...base, tipoComprobante: 1, permitirEmision: true, permitirLogin: true });
+    expect(inf.plan.solicitud["iva"]).toHaveLength(2);
+    expect(inf.plan.solicitud["tributos"]).toHaveLength(1);
+    expect(inf.plan.solicitud).toMatchObject({ impIVA: "262.50", impTrib: "30.00", impTotal: "1792.50", docTipo: 80 });
+    expect(inf.resultado).toMatchObject({ estado: "AUTORIZADO", numero: 1 });
+    expect(inf.coincide).toBe(true);
+  });
+});
+
 describe("casos de rechazo provocado", () => {
   it("el plan muestra cuál es la alteración y no llama a ARCA sin permiso de emisión", async () => {
     const inf = await ejecutarEmision({ ...base, provocar: "cuit-receptor-invalido" });

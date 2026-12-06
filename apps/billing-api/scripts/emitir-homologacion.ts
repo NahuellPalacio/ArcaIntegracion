@@ -6,6 +6,9 @@
  *   ARCA_PERMITIR_EMISION=1   emite (un comprobante por corrida; un comprobante autorizado no se borra, solo se anula con una NC)
  *   ARCA_PERMITIR_LOGIN=1     además, autoriza pedir un ticket NUEVO si no hay uno vigente guardado (gasta el único de 12 h)
  *
+ * Servicios en vez de productos (agrega las fechas del servicio y del pago):
+ *   ARCA_CONCEPTO=2 (servicios) | 3 (productos y servicios)
+ *
  * Provocar un rechazo REAL a propósito (para ver el formato de las observaciones y errores de ARCA); solo tiene efecto al emitir:
  *   ARCA_PROVOCAR_RECHAZO=fecha-antigua | condicion-iva-invalida | cuit-receptor-invalido
  *
@@ -45,6 +48,8 @@ const salir = (codigo: number, mensaje: string): never => {
   process.exit(codigo);
 };
 
+const conceptoEnv = opt("ARCA_CONCEPTO");
+if (conceptoEnv !== undefined && conceptoEnv !== "2" && conceptoEnv !== "3") salir(1, "ARCA_CONCEPTO tiene que ser 2 (servicios) o 3 (productos y servicios).");
 const provocar = opt("ARCA_PROVOCAR_RECHAZO");
 if (provocar !== undefined && !(provocar in CASOS_RECHAZO)) salir(1, `ARCA_PROVOCAR_RECHAZO tiene que ser uno de: ${Object.keys(CASOS_RECHAZO).join(", ")}.`);
 const permitirEmision = process.env["ARCA_PERMITIR_EMISION"] === "1";
@@ -93,6 +98,7 @@ try {
     permitirLogin,
     permitirEmision,
     provocar: provocar as CasoRechazo | undefined,
+    concepto: conceptoEnv === undefined ? undefined : (Number(conceptoEnv) as 2 | 3),
     recuperarNro: opt("ARCA_RECUPERAR_NRO") === undefined ? undefined : Number(opt("ARCA_RECUPERAR_NRO")),
     dirSalida: resolve(opt("ARCA_SALIDA") ?? resolve(aqui, "../out/homologacion")),
     dirCapturas: resolve(repo, "certs/capturas-emision"),

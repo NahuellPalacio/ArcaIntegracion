@@ -72,6 +72,8 @@ export interface OpcionesEmision {
   permitirEmision: boolean;
   /** Altera el comprobante a propósito para que ARCA lo rechace (ver CASOS_RECHAZO). Solo tiene efecto al emitir. */
   provocar?: CasoRechazo;
+  /** 2 = servicios, 3 = productos y servicios (agrega las fechas del servicio y del pago). Sin esto, el concepto de la muestra del tipo. */
+  concepto?: 2 | 3;
   /**
    * Recuperar un comprobante que ARCA YA autorizó pero que acá no quedó registrado (p. ej. el proceso se cortó): consulta ese número
    * (solo lectura), verifica que coincida con el comprobante de prueba y genera el PDF con lo que ARCA tiene. Nunca emite ni pide ticket.
@@ -206,6 +208,15 @@ function provocarRechazo(c: ContenidoComprobante, caso: CasoRechazo, hoy: string
   }
 }
 
+/**
+ * Servicios (2) o productos y servicios (3): ARCA exige las fechas del servicio y la de vencimiento del pago. Para probar se usa
+ * el servicio de hoy y el pago a 10 días.
+ */
+function conceptoDeServicios(c: ContenidoComprobante, concepto: 2 | 3, hoy: string): ContenidoComprobante {
+  const vtoPago = new Date(Date.parse(`${hoy}T00:00:00Z`) + 10 * 86_400_000).toISOString().slice(0, 10);
+  return { ...c, concepto, fechaServicioDesde: hoy, fechaServicioHasta: hoy, fechaVtoPago: vtoPago };
+}
+
 /** El comprobante de prueba: los datos de muestra (ficticios), con el emisor, el punto de venta y la fecha reales. */
 function armarContenido(o: OpcionesEmision, emisorId: string, hoy: string): ContenidoComprobante {
   const info = TIPOS_COMPROBANTE.get(o.tipoComprobante);
@@ -224,7 +235,8 @@ function armarContenido(o: OpcionesEmision, emisorId: string, hoy: string): Cont
     concepto: base.concepto as 1 | 2 | 3,
     asociados: esNota ? [{ tipo: facturaDelGrupo(o.tipoComprobante), puntoVenta: o.puntoVenta, numero: o.asociadoNro! }] : [],
   };
-  return o.provocar ? provocarRechazo(contenido, o.provocar, hoy) : contenido;
+  const conConcepto = o.concepto === undefined ? contenido : conceptoDeServicios(contenido, o.concepto, hoy);
+  return o.provocar ? provocarRechazo(conConcepto, o.provocar, hoy) : conConcepto;
 }
 
 export async function ejecutarEmision(o: OpcionesEmision): Promise<Informe> {
