@@ -15,6 +15,38 @@ pnpm --filter @app/billing-api test
 que la anula, factura B, un rechazo por regla de ARCA, idempotencia, respuesta perdida con ARCA que sí autorizó, pedido
 perdido antes de llegar, y 502 con ARCA sin atender consultas; y al final comprueba que **la base y ARCA coinciden**.
 
+## Emitir un comprobante de prueba en ARCA (homologación)
+
+```
+pnpm --filter @app/billing-api emitir-homologacion
+```
+
+Pasa por el mismo orquestador de producción (borrador validado → número según ARCA → `FECAESolicitar` → `FECompConsultar` → PDF), pero emite **un solo comprobante por corrida** y es cauteloso a propósito, porque un comprobante autorizado no se borra (solo se anula con una nota de crédito) y ARCA da un único ticket de 12 h:
+
+- **Por defecto es un plan**: valida el comprobante, muestra el pedido exacto que enviaría y **no llama a ARCA**.
+- **Emitir** exige `ARCA_PERMITIR_EMISION=1`. **Pedir un ticket nuevo** exige además `ARCA_PERMITIR_LOGIN=1`: son dos permisos distintos. Sin ticket vigente y sin el segundo, se detiene antes de ARCA (código 3).
+- El ticket vive en un archivo con las protecciones de `@app/arca` (`certs/ticket-homologacion.json` + copia). Nunca se pide uno nuevo a mitad de la emisión.
+- Cada intercambio con ARCA se guarda en `certs/capturas-emision/` con Token, Sign y CUIT redactados; el **pedido se escribe antes de enviarlo**. Ahí se ve el formato real de las respuestas (p. ej. `Observaciones`).
+- El resultado (también un rechazo) y el PDF quedan en `apps/billing-api/out/homologacion/`. Todo en carpetas ignoradas por git.
+- Tras emitir consulta a ARCA el mismo número y verifica que CAE, número e importe coinciden.
+
+Variables:
+
+| | |
+|---|---|
+| `ARCA_CERT`, `ARCA_KEY` (`ARCA_KEY_PASS`) | Certificado y clave de homologación. Obligatorias. |
+| `ARCA_CBTE_TIPO` | Obligatoria y sin valor por defecto, se elige: `6` Factura B, `11` Factura C, `8`/`13` nota de crédito B/C… |
+| `ARCA_CUIT` | Opcional: por defecto se toma del certificado (`serialNumber=CUIT …` del subject). Es el **único dato real** del emisor y nunca va al repositorio. |
+| `ARCA_PTO_VTA` | Default 1. |
+| `ARCA_ASOCIADO_NRO` | Obligatoria en notas de crédito/débito: nº del comprobante que corrigen. |
+| `ARCA_RECUPERAR_NRO` | Recupera un comprobante que ARCA ya autorizó pero que acá no quedó registrado: consulta ese número (solo lectura, nunca emite ni pide ticket), verifica que coincida y genera el PDF. |
+| `ARCA_PROVOCAR_RECHAZO` | `fecha-antigua`, `condicion-iva-invalida` o `cuit-receptor-invalido`: altera el comprobante a propósito para ver cómo rechaza ARCA (solo al emitir). Ojo: ARCA real aceptó el caso del CUIT inválido, así que consume un número. |
+| `EMISOR_RAZON_SOCIAL`, `EMISOR_DOMICILIO`, `EMISOR_CONDICION_IVA`, `EMISOR_IIBB`, `EMISOR_INICIO_ACTIVIDADES` | Opcionales. Por defecto son **ficticios** ("EMISOR DE PRUEBA (HOMOLOGACIÓN)", condición según la letra: C → Responsable Monotributo). WSFEv1 no los recibe: solo se imprimen en el PDF. Se pueden pisar para ver el PDF con otros datos. |
+
+Los importes y el detalle son los datos de muestra (ficticios) del tipo elegido, con el receptor como consumidor final en B y C. En la app real, los datos del emisor los carga la institución desde el front y quedan en `emisores` (con RLS por institución), no en el código.
+
+**Límite:** la base es Postgres en memoria (PGlite). Si el proceso muere con la emisión a medias no se puede retomar desde acá: hay que consultar a ARCA (`FECompConsultar`) con el número que quedó en las capturas. Los tests (`test/homologacion.test.ts`) corren contra el simulador.
+
 ## Rutas
 
 | | |
