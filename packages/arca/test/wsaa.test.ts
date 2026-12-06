@@ -126,9 +126,21 @@ describe("ensureTicket", () => {
     expect(store.puts).toBe(1);
   });
 
-  it("reutiliza un ticket vigente y renueva uno por vencer", () => {
+  it("un ticket es vigente hasta que vence: ARCA no entrega otro antes", () => {
     const t: Ticket = { token: "t", sign: "s", generationTime: "", expirationTime: "2026-12-01T10:00:00.000-03:00" };
     expect(isTicketValid(t, new Date("2026-12-01T12:00:00Z"))).toBe(true); // 09:00 AR, faltan 60 min
-    expect(isTicketValid(t, new Date("2026-12-01T12:55:00Z"))).toBe(false); // faltan 5 min < margen de 10
+    expect(isTicketValid(t, new Date("2026-12-01T12:55:00Z"))).toBe(true); // faltan 5 min: sigue siendo el ticket que hay que usar
+    expect(isTicketValid(t, new Date("2026-12-01T13:00:00Z"))).toBe(false); // venció exactamente ahora
+    expect(isTicketValid(t, new Date("2026-12-01T12:55:00Z"), 600)).toBe(false); // un margen explícito sigue funcionando
+  });
+
+  it("a minutos de vencer, usa el ticket guardado sin llamar a ARCA (que rechazaría un login con uno vigente)", async () => {
+    const t: Ticket = { token: "T", sign: "S", generationTime: "", expirationTime: "2026-12-01T10:00:00.000-03:00" };
+    const store = memStore(t);
+    const { transport, calls } = fakeTransport([faultAlready]);
+    const r = await ensureTicket(store, { env: "homologacion", certPem, privateKeyPem, transport, now: new Date("2026-12-01T12:55:00Z") });
+    expect(r).toBe(t);
+    expect(calls).toHaveLength(0);
+    expect(store.puts).toBe(0);
   });
 });

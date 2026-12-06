@@ -314,6 +314,20 @@ describe("caídas de ARCA y de nuestro proceso", () => {
     expect(e.sim.llamadasA("loginCms")).toHaveLength(2);
   });
 
+  it("ticket en sus últimos minutos: se usa el que hay, sin pedir otro (ARCA rechaza un login mientras haya un ticket vigente)", async () => {
+    const e = await crearEntorno(db);
+    await emitir(e, 6); // primer login: ticket de 12 h
+    e.avanzar(12 * 3_600_000 - 5 * 60_000); // faltan 5 minutos para que venza
+    const { r } = await emitir(e, 6);
+    expect(r).toMatchObject({ estado: "AUTORIZADO", numero: 2 });
+    expect(e.sim.llamadasA("loginCms")).toHaveLength(1); // no intentó un login que ARCA iba a rechazar con coe.alreadyAuthenticated
+
+    e.avanzar(6 * 60_000); // ahora sí venció: recién ahí se renueva
+    const { r: r3 } = await emitir(e, 6);
+    expect(r3).toMatchObject({ estado: "AUTORIZADO", numero: 3 });
+    expect(e.sim.llamadasA("loginCms")).toHaveLength(2);
+  });
+
   it.each([
     ["ARCA nunca lo recibió", false, "PENDIENTE", "INTENTO_DESCARTADO"],
     ["ARCA lo procesó antes de que cayera el proceso", true, "AUTORIZADO", undefined],

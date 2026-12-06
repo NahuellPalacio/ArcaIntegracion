@@ -16,7 +16,7 @@ Adaptador de ARCA (WSAA + WSFEv1 v4.8). No depende de NestJS ni de la base de da
 ## Qué está verificado contra ARCA real (homologación, 2026-12-05)
 
 - **WSAA:** la firma CMS (SHA-256) de `signTra` es aceptada, junto con la URL y el SOAPAction `""` de `loginCms`, y la respuesta se parsea bien.
-- **Un ticket por certificado y servicio:** con uno vigente, ARCA responde `ns1:coe.alreadyAuthenticated` ("El CEE ya posee un TA valido para el acceso al WSN solicitado"). Por eso hay que **guardar el ticket**: si se pierde, no hay forma de pedir otro hasta que venza (12 h).
+- **Un ticket por certificado y servicio:** con uno vigente, ARCA responde `ns1:coe.alreadyAuthenticated` ("El CEE ya posee un TA valido para el acceso al WSN solicitado"). Por eso hay que **guardar el ticket**: si se pierde, no hay forma de pedir otro hasta que venza (12 h). Por la misma razón `ensureTicket` no renueva antes de tiempo (margen 0): un ticket es vigente hasta que vence, porque un login anticipado solo lograría que ARCA lo rechace y demore las emisiones.
 - **FEDummy** responde.
 - **Un catálogo vacío** (p. ej. un CUIT sin puntos de venta para web services) llega como `602 "Sin Resultados: - Metodo FEParamGetPtosVenta"`. `list()` lo trata como lista vacía.
 - **Todos los catálogos `FEParamGet*` se parsean bien** con las respuestas reales (36 tipos de comprobante, 36 de documento, 6 de IVA, 49 monedas, 11 tributos, 3 conceptos, condición IVA del receptor por clase A/B/C). Están capturados en `@app/arca-sim`.
