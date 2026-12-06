@@ -1,0 +1,8 @@
+node_modules
+dist
+out
+certs
+.env
+*.key
+*.pem
+*.crt

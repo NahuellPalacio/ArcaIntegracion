@@ -1,0 +1,2061 @@
+{
+  "id": "ea93a10e-aeb9-426a-8c95-b78020059c2d",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "facturacion.credenciales_arca": {
+      "name": "credenciales_arca",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "certificado_pem": {
+          "name": "certificado_pem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "huella_sha256": {
+          "name": "huella_sha256",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vence_en": {
+          "name": "vence_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave_cifrada": {
+          "name": "clave_cifrada",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave_iv": {
+          "name": "clave_iv",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave_tag": {
+          "name": "clave_tag",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave_version": {
+          "name": "clave_version",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_credencial",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'activa'"
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "credenciales_activa_uk": {
+          "name": "credenciales_activa_uk",
+          "columns": [
+            {
+              "expression": "emisor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"facturacion\".\"credenciales_arca\".\"estado\" = 'activa'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "credenciales_emisor_fk": {
+          "name": "credenciales_emisor_fk",
+          "tableFrom": "credenciales_arca",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.emisores": {
+      "name": "emisores",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cuit": {
+          "name": "cuit",
+          "type": "char(11)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "razon_social": {
+          "name": "razon_social",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ambiente": {
+          "name": "ambiente",
+          "type": "ambiente",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "activo": {
+          "name": "activo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "emisores_cuit_ambiente_uk": {
+          "name": "emisores_cuit_ambiente_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "cuit",
+            "ambiente"
+          ]
+        },
+        "emisores_org_id_uk": {
+          "name": "emisores_org_id_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "organizacion_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "emisores_cuit_ck": {
+          "name": "emisores_cuit_ck",
+          "value": "\"facturacion\".\"emisores\".\"cuit\" ~ '^[0-9]{11}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "facturacion.puntos_venta": {
+      "name": "puntos_venta",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "activo": {
+          "name": "activo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "puntos_venta_emisor_fk": {
+          "name": "puntos_venta_emisor_fk",
+          "tableFrom": "puntos_venta",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "puntos_venta_emisor_numero_uk": {
+          "name": "puntos_venta_emisor_numero_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "emisor_id",
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "puntos_venta_numero_ck": {
+          "name": "puntos_venta_numero_ck",
+          "value": "\"facturacion\".\"puntos_venta\".\"numero\" between 1 and 99999"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "facturacion.secuencias_fiscales": {
+      "name": "secuencias_fiscales",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punto_venta": {
+          "name": "punto_venta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_comprobante": {
+          "name": "tipo_comprobante",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ultimo_numero_autorizado": {
+          "name": "ultimo_numero_autorizado",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "bloqueada": {
+          "name": "bloqueada",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "motivo_bloqueo": {
+          "name": "motivo_bloqueo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "secuencias_emisor_fk": {
+          "name": "secuencias_emisor_fk",
+          "tableFrom": "secuencias_fiscales",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "secuencias_uk": {
+          "name": "secuencias_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "emisor_id",
+            "punto_venta",
+            "tipo_comprobante"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "secuencias_ultimo_ck": {
+          "name": "secuencias_ultimo_ck",
+          "value": "\"facturacion\".\"secuencias_fiscales\".\"ultimo_numero_autorizado\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "facturacion.tickets_acceso": {
+      "name": "tickets_acceso",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servicio": {
+          "name": "servicio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'wsfe'"
+        },
+        "ticket_cifrado": {
+          "name": "ticket_cifrado",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iv": {
+          "name": "iv",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tag": {
+          "name": "tag",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave_version": {
+          "name": "clave_version",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "generado_en": {
+          "name": "generado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vence_en": {
+          "name": "vence_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tickets_emisor_fk": {
+          "name": "tickets_emisor_fk",
+          "tableFrom": "tickets_acceso",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tickets_emisor_servicio_uk": {
+          "name": "tickets_emisor_servicio_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "emisor_id",
+            "servicio"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.comprobante_asociados": {
+      "name": "comprobante_asociados",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punto_venta": {
+          "name": "punto_venta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cuit": {
+          "name": "cuit",
+          "type": "char(11)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "asociados_comprobante_fk": {
+          "name": "asociados_comprobante_fk",
+          "tableFrom": "comprobante_asociados",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.comprobante_iva": {
+      "name": "comprobante_iva",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alicuota_id": {
+          "name": "alicuota_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_imp": {
+          "name": "base_imp",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "importe": {
+          "name": "importe",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "iva_comprobante_fk": {
+          "name": "iva_comprobante_fk",
+          "tableFrom": "comprobante_iva",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "iva_alicuota_uk": {
+          "name": "iva_alicuota_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "comprobante_id",
+            "alicuota_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.comprobante_lineas": {
+      "name": "comprobante_lineas",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "precio_unitario": {
+          "name": "precio_unitario",
+          "type": "numeric(15, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alicuota_iva_id": {
+          "name": "alicuota_iva_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "importe": {
+          "name": "importe",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "lineas_comprobante_fk": {
+          "name": "lineas_comprobante_fk",
+          "tableFrom": "comprobante_lineas",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "lineas_orden_uk": {
+          "name": "lineas_orden_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "comprobante_id",
+            "orden"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.comprobante_tributos": {
+      "name": "comprobante_tributos",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tributo_id": {
+          "name": "tributo_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "base_imp": {
+          "name": "base_imp",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alicuota": {
+          "name": "alicuota",
+          "type": "numeric(6, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "importe": {
+          "name": "importe",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tributos_comprobante_fk": {
+          "name": "tributos_comprobante_fk",
+          "tableFrom": "comprobante_tributos",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.comprobantes": {
+      "name": "comprobantes",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punto_venta": {
+          "name": "punto_venta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_comprobante": {
+          "name": "tipo_comprobante",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concepto": {
+          "name": "concepto",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_comprobante",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'BORRADOR'"
+        },
+        "version_numero": {
+          "name": "version_numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "origen_id": {
+          "name": "origen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "referencia_comercial": {
+          "name": "referencia_comercial",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "doc_tipo": {
+          "name": "doc_tipo",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "doc_nro": {
+          "name": "doc_nro",
+          "type": "varchar(11)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "receptor_nombre": {
+          "name": "receptor_nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "condicion_iva_receptor_id": {
+          "name": "condicion_iva_receptor_id",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_comprobante": {
+          "name": "fecha_comprobante",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_servicio_desde": {
+          "name": "fecha_servicio_desde",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_servicio_hasta": {
+          "name": "fecha_servicio_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_vto_pago": {
+          "name": "fecha_vto_pago",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moneda": {
+          "name": "moneda",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PES'"
+        },
+        "cotizacion": {
+          "name": "cotizacion",
+          "type": "numeric(10, 6)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'1'"
+        },
+        "imp_total": {
+          "name": "imp_total",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imp_tot_conc": {
+          "name": "imp_tot_conc",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imp_neto": {
+          "name": "imp_neto",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imp_op_ex": {
+          "name": "imp_op_ex",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imp_trib": {
+          "name": "imp_trib",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imp_iva": {
+          "name": "imp_iva",
+          "type": "numeric(15, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload_congelado": {
+          "name": "payload_congelado",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash_contenido": {
+          "name": "hash_contenido",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creado_por": {
+          "name": "creado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "comprobantes_secuencia_idx": {
+          "name": "comprobantes_secuencia_idx",
+          "columns": [
+            {
+              "expression": "emisor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "punto_venta",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tipo_comprobante",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "estado",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "comprobantes_referencia_idx": {
+          "name": "comprobantes_referencia_idx",
+          "columns": [
+            {
+              "expression": "organizacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "referencia_comercial",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "comprobantes_emisor_fk": {
+          "name": "comprobantes_emisor_fk",
+          "tableFrom": "comprobantes",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "comprobantes_org_id_uk": {
+          "name": "comprobantes_org_id_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "organizacion_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "comprobantes_concepto_ck": {
+          "name": "comprobantes_concepto_ck",
+          "value": "\"facturacion\".\"comprobantes\".\"concepto\" in (1, 2, 3)"
+        },
+        "comprobantes_doc_nro_ck": {
+          "name": "comprobantes_doc_nro_ck",
+          "value": "\"facturacion\".\"comprobantes\".\"doc_nro\" ~ '^[0-9]{1,11}$'"
+        },
+        "comprobantes_importes_ck": {
+          "name": "comprobantes_importes_ck",
+          "value": "\"facturacion\".\"comprobantes\".\"imp_total\" >= 0 and \"facturacion\".\"comprobantes\".\"imp_tot_conc\" >= 0 and \"facturacion\".\"comprobantes\".\"imp_neto\" >= 0 and \"facturacion\".\"comprobantes\".\"imp_op_ex\" >= 0 and \"facturacion\".\"comprobantes\".\"imp_trib\" >= 0 and \"facturacion\".\"comprobantes\".\"imp_iva\" >= 0"
+        },
+        "comprobantes_total_ck": {
+          "name": "comprobantes_total_ck",
+          "value": "\"facturacion\".\"comprobantes\".\"imp_total\" = \"facturacion\".\"comprobantes\".\"imp_tot_conc\" + \"facturacion\".\"comprobantes\".\"imp_neto\" + \"facturacion\".\"comprobantes\".\"imp_op_ex\" + \"facturacion\".\"comprobantes\".\"imp_iva\" + \"facturacion\".\"comprobantes\".\"imp_trib\""
+        },
+        "comprobantes_servicio_ck": {
+          "name": "comprobantes_servicio_ck",
+          "value": "\"facturacion\".\"comprobantes\".\"concepto\" = 1 or (\"facturacion\".\"comprobantes\".\"fecha_servicio_desde\" is not null and \"facturacion\".\"comprobantes\".\"fecha_servicio_hasta\" is not null and \"facturacion\".\"comprobantes\".\"fecha_vto_pago\" is not null)"
+        },
+        "comprobantes_moneda_ck": {
+          "name": "comprobantes_moneda_ck",
+          "value": "\"facturacion\".\"comprobantes\".\"moneda\" <> 'PES' or \"facturacion\".\"comprobantes\".\"cotizacion\" = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "facturacion.autorizaciones": {
+      "name": "autorizaciones",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "intento_id": {
+          "name": "intento_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punto_venta": {
+          "name": "punto_venta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_comprobante": {
+          "name": "tipo_comprobante",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cae": {
+          "name": "cae",
+          "type": "char(14)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cae_vencimiento": {
+          "name": "cae_vencimiento",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resultado": {
+          "name": "resultado",
+          "type": "char(1)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_proceso": {
+          "name": "fecha_proceso",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observaciones": {
+          "name": "observaciones",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "respuesta_cruda": {
+          "name": "respuesta_cruda",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "autorizaciones_comprobante_fk": {
+          "name": "autorizaciones_comprobante_fk",
+          "tableFrom": "autorizaciones",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "autorizaciones_intento_fk": {
+          "name": "autorizaciones_intento_fk",
+          "tableFrom": "autorizaciones",
+          "tableTo": "intentos_fiscales",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "intento_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "autorizaciones_emisor_fk": {
+          "name": "autorizaciones_emisor_fk",
+          "tableFrom": "autorizaciones",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "autorizaciones_comprobante_uk": {
+          "name": "autorizaciones_comprobante_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "comprobante_id"
+          ]
+        },
+        "autorizaciones_intento_uk": {
+          "name": "autorizaciones_intento_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "intento_id"
+          ]
+        },
+        "autorizaciones_identidad_uk": {
+          "name": "autorizaciones_identidad_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "emisor_id",
+            "punto_venta",
+            "tipo_comprobante",
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "autorizaciones_resultado_ck": {
+          "name": "autorizaciones_resultado_ck",
+          "value": "\"facturacion\".\"autorizaciones\".\"resultado\" = 'A'"
+        },
+        "autorizaciones_cae_ck": {
+          "name": "autorizaciones_cae_ck",
+          "value": "\"facturacion\".\"autorizaciones\".\"cae\" ~ '^[0-9]{14}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "facturacion.catalogos_arca": {
+      "name": "catalogos_arca",
+      "schema": "facturacion",
+      "columns": {
+        "ambiente": {
+          "name": "ambiente",
+          "type": "ambiente",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "catalogo": {
+          "name": "catalogo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "extra": {
+          "name": "extra",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "catalogos_arca_ambiente_catalogo_codigo_pk": {
+          "name": "catalogos_arca_ambiente_catalogo_codigo_pk",
+          "columns": [
+            "ambiente",
+            "catalogo",
+            "codigo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.documentos_comprobante": {
+      "name": "documentos_comprobante",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pdf'"
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_documento",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PENDIENTE'"
+        },
+        "version_plantilla": {
+          "name": "version_plantilla",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clave_almacenamiento": {
+          "name": "clave_almacenamiento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "documentos_comprobante_fk": {
+          "name": "documentos_comprobante_fk",
+          "tableFrom": "documentos_comprobante",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "documentos_tipo_uk": {
+          "name": "documentos_tipo_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "comprobante_id",
+            "tipo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.eventos_comprobante": {
+      "name": "eventos_comprobante",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "eventos_comprobante_id_seq",
+            "schema": "facturacion",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detalle": {
+          "name": "detalle",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "actor": {
+          "name": "actor",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "eventos_comprobante_idx": {
+          "name": "eventos_comprobante_idx",
+          "columns": [
+            {
+              "expression": "comprobante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "creado_en",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "eventos_comprobante_fk": {
+          "name": "eventos_comprobante_fk",
+          "tableFrom": "eventos_comprobante",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.intentos_fiscales": {
+      "name": "intentos_fiscales",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "solicitud_id": {
+          "name": "solicitud_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punto_venta": {
+          "name": "punto_venta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_comprobante": {
+          "name": "tipo_comprobante",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero_candidato": {
+          "name": "numero_candidato",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero_intento": {
+          "name": "numero_intento",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_intento",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ENVIANDO'"
+        },
+        "payload_enviado": {
+          "name": "payload_enviado",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "respuesta": {
+          "name": "respuesta",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "errores": {
+          "name": "errores",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "observaciones": {
+          "name": "observaciones",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "correlacion": {
+          "name": "correlacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "iniciado_en": {
+          "name": "iniciado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finalizado_en": {
+          "name": "finalizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "intentos_secuencia_abierta_uk": {
+          "name": "intentos_secuencia_abierta_uk",
+          "columns": [
+            {
+              "expression": "emisor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "punto_venta",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tipo_comprobante",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"facturacion\".\"intentos_fiscales\".\"estado\" in ('ENVIANDO', 'INCIERTO')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "intentos_comprobante_idx": {
+          "name": "intentos_comprobante_idx",
+          "columns": [
+            {
+              "expression": "comprobante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "intentos_comprobante_fk": {
+          "name": "intentos_comprobante_fk",
+          "tableFrom": "intentos_fiscales",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "intentos_solicitud_fk": {
+          "name": "intentos_solicitud_fk",
+          "tableFrom": "intentos_fiscales",
+          "tableTo": "solicitudes_emision",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "solicitud_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "intentos_emisor_fk": {
+          "name": "intentos_emisor_fk",
+          "tableFrom": "intentos_fiscales",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "intentos_org_id_uk": {
+          "name": "intentos_org_id_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "organizacion_id",
+            "id"
+          ]
+        },
+        "intentos_numero_intento_uk": {
+          "name": "intentos_numero_intento_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "comprobante_id",
+            "numero_intento"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "facturacion.solicitudes_emision": {
+      "name": "solicitudes_emision",
+      "schema": "facturacion",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organizacion_id": {
+          "name": "organizacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comprobante_id": {
+          "name": "comprobante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emisor_id": {
+          "name": "emisor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave_idempotencia": {
+          "name": "clave_idempotencia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash_contenido": {
+          "name": "hash_contenido",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "solicitado_por": {
+          "name": "solicitado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_solicitud",
+          "typeSchema": "facturacion",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'activa'"
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "solicitudes_una_activa_uk": {
+          "name": "solicitudes_una_activa_uk",
+          "columns": [
+            {
+              "expression": "comprobante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"facturacion\".\"solicitudes_emision\".\"estado\" = 'activa'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "solicitudes_comprobante_fk": {
+          "name": "solicitudes_comprobante_fk",
+          "tableFrom": "solicitudes_emision",
+          "tableTo": "comprobantes",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "comprobante_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "solicitudes_emisor_fk": {
+          "name": "solicitudes_emisor_fk",
+          "tableFrom": "solicitudes_emision",
+          "tableTo": "emisores",
+          "schemaTo": "facturacion",
+          "columnsFrom": [
+            "organizacion_id",
+            "emisor_id"
+          ],
+          "columnsTo": [
+            "organizacion_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "solicitudes_org_id_uk": {
+          "name": "solicitudes_org_id_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "organizacion_id",
+            "id"
+          ]
+        },
+        "solicitudes_idempotencia_uk": {
+          "name": "solicitudes_idempotencia_uk",
+          "nullsNotDistinct": false,
+          "columns": [
+            "emisor_id",
+            "clave_idempotencia"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "solicitudes_clave_ck": {
+          "name": "solicitudes_clave_ck",
+          "value": "char_length(\"facturacion\".\"solicitudes_emision\".\"clave_idempotencia\") between 1 and 255"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "facturacion.ambiente": {
+      "name": "ambiente",
+      "schema": "facturacion",
+      "values": [
+        "homologacion",
+        "produccion"
+      ]
+    },
+    "facturacion.estado_comprobante": {
+      "name": "estado_comprobante",
+      "schema": "facturacion",
+      "values": [
+        "BORRADOR",
+        "PENDIENTE",
+        "ENVIANDO",
+        "RESULTADO_INCIERTO",
+        "AUTORIZADO",
+        "RECHAZADO",
+        "REVISION_REQUERIDA"
+      ]
+    },
+    "facturacion.estado_credencial": {
+      "name": "estado_credencial",
+      "schema": "facturacion",
+      "values": [
+        "activa",
+        "reemplazada",
+        "revocada"
+      ]
+    },
+    "facturacion.estado_documento": {
+      "name": "estado_documento",
+      "schema": "facturacion",
+      "values": [
+        "PENDIENTE",
+        "DISPONIBLE",
+        "ERROR"
+      ]
+    },
+    "facturacion.estado_intento": {
+      "name": "estado_intento",
+      "schema": "facturacion",
+      "values": [
+        "ENVIANDO",
+        "AUTORIZADO",
+        "RECHAZADO",
+        "INCIERTO",
+        "DESCARTADO"
+      ]
+    },
+    "facturacion.estado_solicitud": {
+      "name": "estado_solicitud",
+      "schema": "facturacion",
+      "values": [
+        "activa",
+        "completada",
+        "cancelada"
+      ]
+    }
+  },
+  "schemas": {
+    "facturacion": "facturacion"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

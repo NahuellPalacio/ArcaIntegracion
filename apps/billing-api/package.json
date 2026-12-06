@@ -1,0 +1,29 @@
+{
+  "name": "@app/billing-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/dev.ts",
+    "recorrido": "tsx scripts/recorrido.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@app/arca": "workspace:*",
+    "@app/billing-core": "workspace:*",
+    "@app/billing-db": "workspace:*",
+    "@app/billing-pdf": "workspace:*",
+    "fastify": "^5.2.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@app/arca-sim": "workspace:*",
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^22.20.7",
+    "drizzle-orm": "^0.45.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}
