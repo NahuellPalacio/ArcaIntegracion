@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PdfInputError, QR_URL_BASE, buildQrJson, buildQrUrl, muestra, type PdfInput } from "../src";
+import { PdfInputError, QR_URL_BASE, buildQrJson, buildQrUrl, type PdfInput } from "../src";
+import { muestra } from "../src/muestras";
 
 /**
  * Ejemplo literal de https://www.arca.gob.ar/fe/qr/documentos/QRespecificaciones.pdf (página 2).
