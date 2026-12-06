@@ -303,10 +303,10 @@ describe("notas de crédito y tributos", () => {
 
 describe("casos de rechazo provocado", () => {
   it("el plan muestra cuál es la alteración y no llama a ARCA sin permiso de emisión", async () => {
-    const inf = await ejecutarEmision({ ...base, provocar: "cuit-receptor-invalido" });
+    const inf = await ejecutarEmision({ ...base, provocar: "condicion-iva-invalida" });
     expect(inf.modo).toBe("plan");
-    expect(inf.plan.provocado).toBe("cuit-receptor-invalido");
-    expect(inf.plan.solicitud).toMatchObject({ docTipo: 80, docNro: "11111111111" });
+    expect(inf.plan.provocado).toBe("condicion-iva-invalida");
+    expect(inf.plan.solicitud).toMatchObject({ condicionIvaReceptorId: 99 });
     expect(sim.llamadas).toHaveLength(0);
   });
 
@@ -328,7 +328,7 @@ describe("casos de rechazo provocado", () => {
   });
 
   it("los casos son un conjunto cerrado y todos tienen explicación", () => {
-    expect(Object.keys(CASOS_RECHAZO).sort()).toEqual(["condicion-iva-invalida", "cuit-receptor-invalido", "fecha-antigua"]);
+    expect(Object.keys(CASOS_RECHAZO).sort()).toEqual(["condicion-iva-invalida", "fecha-antigua"]);
     for (const d of Object.values(CASOS_RECHAZO)) expect(d.length).toBeGreaterThan(10);
   });
 });

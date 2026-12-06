@@ -195,6 +195,18 @@ describe("rechazo", () => {
     expect(await e.db.select().from(comprobantes).where(eq(comprobantes.organizacionId, e.org))).toHaveLength(0);
   });
 
+  it("un CUIT de receptor con dígito verificador incorrecto no llega a ser borrador (ARCA no lo valida)", async () => {
+    const e = await crearEntorno(db);
+    const base = borrador(e, 1);
+    for (const docNro of ["20000000002", "11111111111", "20000000019"]) {
+      await expect(crearBorrador(e.ctx, e.org, { ...base, receptor: { ...base.receptor, docTipo: 80, docNro } })).rejects.toThrow(/CUIT\/CUIL\/CDI válido/);
+    }
+    expect(await e.db.select().from(comprobantes).where(eq(comprobantes.organizacionId, e.org))).toHaveLength(0);
+    // con un número válido sí se crea y se emite
+    const c = await crearBorrador(e.ctx, e.org, { ...base, receptor: { ...base.receptor, docTipo: 80, docNro: "20000000001" } });
+    expect((await pedir(e, c.id)).estado).toBe("AUTORIZADO");
+  });
+
   it("un error de acceso (6xx) en el envío descarta el intento y deja el comprobante para reintentar", async () => {
     const e = await crearEntorno(db);
     let fallar = true;

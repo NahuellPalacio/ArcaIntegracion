@@ -10,7 +10,7 @@
  *   ARCA_CONCEPTO=2 (servicios) | 3 (productos y servicios)
  *
  * Provocar un rechazo REAL a propósito (para ver el formato de las observaciones y errores de ARCA); solo tiene efecto al emitir:
- *   ARCA_PROVOCAR_RECHAZO=fecha-antigua | condicion-iva-invalida | cuit-receptor-invalido
+ *   ARCA_PROVOCAR_RECHAZO=fecha-antigua | condicion-iva-invalida
  *
  * Recuperar un comprobante que ARCA YA autorizó pero que acá no quedó registrado (el proceso se cortó o falló después de emitir):
  *   ARCA_RECUPERAR_NRO=N      consulta ese número (solo lectura: no emite ni pide ticket), verifica que coincida y genera el PDF.

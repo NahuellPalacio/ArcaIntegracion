@@ -1,4 +1,5 @@
 import { toCents, fmtAmount, fmtRate } from "./amounts";
+import { DOC_TIPOS_CON_DIGITO_VERIFICADOR, esCuitValido } from "./cuit";
 import {
   ArcaBusinessError,
   ArcaSoapFault,
@@ -112,6 +113,16 @@ export function assertComprobante(c: ComprobanteInput): void {
     throw new ArcaValidationError("cbteNro fuera de rango 1-99999999");
   }
   if (!/^\d{1,11}$/.test(c.docNro)) throw new ArcaValidationError("docNro debe ser numérico de hasta 11 dígitos");
+  // ARCA no valida el dígito verificador del receptor (en homologación aprobó un CUIT inválido sin observar nada): lo validamos acá.
+  // El número no va en el mensaje: es un dato personal y el error termina en logs.
+  if (DOC_TIPOS_CON_DIGITO_VERIFICADOR.has(c.docTipo) && !esCuitValido(c.docNro)) {
+    throw new ArcaValidationError(`docNro con DocTipo ${c.docTipo} no es un CUIT/CUIL/CDI válido: debe tener 11 dígitos y el dígito verificador correcto`);
+  }
+  for (const a of c.cbtesAsoc ?? []) {
+    if (a.cuit !== undefined && !esCuitValido(a.cuit)) {
+      throw new ArcaValidationError("el CUIT del comprobante asociado no es válido: debe tener 11 dígitos y el dígito verificador correcto");
+    }
+  }
   if (c.cbteFch && !/^\d{8}$/.test(c.cbteFch)) throw new ArcaValidationError("cbteFch debe ser yyyymmdd");
   if (!Number.isInteger(c.condicionIvaReceptorId)) {
     throw new ArcaValidationError("condicionIvaReceptorId es obligatorio (manual 4.8, RG 5616)");
