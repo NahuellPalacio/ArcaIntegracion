@@ -7,7 +7,11 @@
   "types": "./src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:pg": "node scripts/pg-temporal.mjs test",
+    "pg:start": "node scripts/pg-temporal.mjs start",
+    "pg:stop": "node scripts/pg-temporal.mjs stop",
+    "pg:clean": "node scripts/pg-temporal.mjs clean"
   },
   "dependencies": {
     "@app/arca": "workspace:*",
@@ -19,8 +23,10 @@
     "@app/arca-sim": "workspace:*",
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "jsqr": "^1.4.0",
     "pdfjs-dist": "^4.10.38",
+    "pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
