@@ -56,7 +56,7 @@ await withOrg(db, organizacionId, async (tx) => {
 });
 ```
 
-La conexión de la aplicación debe usar un rol miembro de `app_facturacion` (lo crea la migración 0001, sin `BYPASSRLS`). Las migraciones las corre otro rol. Un superusuario saltea RLS: nunca conectar la app con uno.
+La aplicación ejecuta `set local role app_facturacion` dentro de cada transacción (ver `withOrg`): el rol lo crea la migración 0001, sin `BYPASSRLS`, y le da membresía al rol que corre la migración. Esto importa sobre todo en un Postgres administrado (Neon y similares), donde el rol de conexión suele tener `BYPASSRLS`: con `SET ROLE` deja de saltear RLS. Si el rol de conexión no puede crear roles, la migración lo avisa y sigue; en ese caso RLS con `FORCE` rige igual para el dueño de las tablas, pero no para un rol con `BYPASSRLS`. Un superusuario saltea RLS: nunca conectar la app con uno. La ruta de las migraciones se obtiene con `rutaMigraciones()` de `@app/billing-db/migraciones`.
 
 Las claves privadas y los tickets se cifran con `encryptSecret` (AES-256-GCM). El contexto del cifrado ata cada secreto a su institución y emisor.
 
