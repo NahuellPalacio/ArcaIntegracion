@@ -1,5 +1,5 @@
-import { facturaDelGrupo } from "@app/billing-pdf";
-import { muestra } from "@app/billing-pdf/muestras";
+import { facturaDelGrupo } from "@nahuellpalacio/billing-pdf";
+import { muestra } from "@nahuellpalacio/billing-pdf/muestras";
 
 export { facturaDelGrupo };
 

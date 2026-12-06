@@ -1,5 +1,5 @@
 {
-  "name": "@app/billing-core",
+  "name": "@nahuellpalacio/billing-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,13 +14,13 @@
     "pg:clean": "node scripts/pg-temporal.mjs clean"
   },
   "dependencies": {
-    "@app/arca": "workspace:*",
-    "@app/billing-db": "workspace:*",
-    "@app/billing-pdf": "workspace:*",
+    "@nahuellpalacio/arca": "workspace:*",
+    "@nahuellpalacio/billing-db": "workspace:*",
+    "@nahuellpalacio/billing-pdf": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
-    "@app/arca-sim": "workspace:*",
+    "@nahuellpalacio/arca-sim": "workspace:*",
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",

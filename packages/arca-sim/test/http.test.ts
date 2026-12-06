@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { ArcaUncertainResultError, Wsfev1Client, login } from "@app/arca";
+import { ArcaUncertainResultError, Wsfev1Client, login } from "@nahuellpalacio/arca";
 import { ArcaSim } from "../src";
 import { CUIT, certDe, solicitud } from "./helpers";
 

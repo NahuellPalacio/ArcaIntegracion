@@ -1,4 +1,4 @@
-# @app/billing-core
+# @nahuellpalacio/billing-core
 
 El orquestador de la emisión: lleva un comprobante de BORRADOR a AUTORIZADO (o RECHAZADO) hablando con ARCA, y deja la base
 siempre consistente aunque ARCA falle, se corte la red o se caiga el proceso. No depende de ningún framework HTTP.
@@ -48,7 +48,7 @@ Un error de cabecera de otro tipo (p. ej. punto de venta no habilitado) es un re
 | `crearBorrador` | Valida lo que ARCA va a exigir antes de escribir: un borrador imposible de autorizar no llega a existir. |
 | `emitirComprobante`, `continuarEmision`, `conciliar`, `procesarPendientes` | El flujo. |
 | `resolverRevision`, `sincronizarSecuencia` | Operación humana sobre lo que quedó en revisión. |
-| `generarDocumento`, `leerDocumento` | PDF y QR (de `@app/billing-pdf`), con verificación de integridad por sha256. |
+| `generarDocumento`, `leerDocumento` | PDF y QR (de `@nahuellpalacio/billing-pdf`), con verificación de integridad por sha256. |
 | `registrarCredencial`, `DbTicketStore`, `crearFabricaGateway` | Certificado y clave cifrados (AES-256-GCM) y ticket de WSAA en la base, con lock de Postgres. |
 | `AlmacenMemoria`, `AlmacenDisco` | Dónde se guardan los PDF. Producción: S3/GCS. |
 
@@ -56,7 +56,7 @@ El `Contexto` inyecta la transacción (`withOrg` + rol `app_facturacion`), el ga
 
 ## Cómo se prueba
 
-`pnpm --filter @app/billing-core test`: Postgres real (PGlite) con las migraciones + ARCA simulado, sin mocks de la lógica.
+`pnpm --filter @nahuellpalacio/billing-core test`: Postgres real (PGlite) con las migraciones + ARCA simulado, sin mocks de la lógica.
 Incluye la **matriz de 3 condiciones de emisor × 27 tipos**, donde cada comprobante autorizado se verifica contra ARCA y su PDF
 se decodifica (el QR leído del PDF coincide con lo que ARCA tiene). Las pruebas de mutación hechas durante el desarrollo
 (romper a propósito la espera de secuencia, el manejo de lo incierto y la comparación al conciliar) se ponen rojas.
@@ -76,4 +76,4 @@ con conexiones reutilizadas. Rompiendo a propósito el advisory lock y el `FOR U
   (con un pooler como pgBouncer, si lo hay) y contra ARCA real.
 - No hay worker: `procesarPendientes` hay que invocarlo (cron, pg-boss). Procesa por orden de creación del comprobante.
 - Si ARCA rechaza un token que nosotros creemos vigente, hoy no se invalida el ticket guardado.
-- Retención de `respuesta_cruda` y `payload_enviado` (datos personales del receptor): sin decidir (ver `@app/billing-db`).
+- Retención de `respuesta_cruda` y `payload_enviado` (datos personales del receptor): sin decidir (ver `@nahuellpalacio/billing-db`).

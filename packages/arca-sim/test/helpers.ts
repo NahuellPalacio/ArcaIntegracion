@@ -3,7 +3,7 @@ import {
   login,
   type ComprobanteInput,
   type Ticket,
-} from "@app/arca";
+} from "@nahuellpalacio/arca";
 import { ArcaSim, TIPO_POR_ID, crearCertificadoPrueba, type CondicionEmisor, type EmisorSim } from "../src";
 
 export const CUIT = "30000000007";

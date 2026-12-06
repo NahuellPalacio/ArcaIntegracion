@@ -1,4 +1,4 @@
-import { toCents, type CodeMsg } from "@app/arca";
+import { toCents, type CodeMsg } from "@nahuellpalacio/arca";
 import { COD, CONDICIONES_IVA_RECEPTOR, MONEDAS, TIPOS_DOC, TIPOS_IVA, type TipoSim } from "./catalogos";
 
 /** Un FECAEDetRequest ya interpretado. Los importes siguen siendo string: se operan en centavos con BigInt. */

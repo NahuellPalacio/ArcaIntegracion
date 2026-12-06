@@ -1,5 +1,5 @@
-import { TIPOS, TIPOS_POR_CONDICION, type CondicionEmisor } from "@app/arca-sim";
-import { autorizaciones, documentosComprobante } from "@app/billing-db";
+import { TIPOS, TIPOS_POR_CONDICION, type CondicionEmisor } from "@nahuellpalacio/arca-sim";
+import { autorizaciones, documentosComprobante } from "@nahuellpalacio/billing-db";
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { leerDocumento } from "../src";

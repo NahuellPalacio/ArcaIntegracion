@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ArcaSoapFault, buildLoginCmsEnvelope, buildTra, ensureTicket, login, signTra, type Ticket, type TicketStore } from "@app/arca";
+import { ArcaSoapFault, buildLoginCmsEnvelope, buildTra, ensureTicket, login, signTra, type Ticket, type TicketStore } from "@nahuellpalacio/arca";
 import { ArcaSim, crearCertificadoPrueba } from "../src";
 import { CUIT, HOY, certDe } from "./helpers";
 

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { X509Certificate, createHash } from "node:crypto";
-import { Wsfev1Client, ensureTicket, type Ticket, type TicketStore, type Transport } from "@app/arca";
-import { credencialesArca, decryptSecret, encryptSecret, secretContext, ticketsAcceso, type KeyRing } from "@app/billing-db";
+import { Wsfev1Client, ensureTicket, type Ticket, type TicketStore, type Transport } from "@nahuellpalacio/arca";
+import { credencialesArca, decryptSecret, encryptSecret, secretContext, ticketsAcceso, type KeyRing } from "@nahuellpalacio/billing-db";
 import { and, eq, sql } from "drizzle-orm";
 import type { ArcaGateway, Contexto, EmisorFila, Tx } from "./tipos";
 

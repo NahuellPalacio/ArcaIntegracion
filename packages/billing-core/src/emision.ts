@@ -5,7 +5,7 @@ import {
   type CodeMsg,
   type ComprobanteConsultado,
   type ComprobanteInput,
-} from "@app/arca";
+} from "@nahuellpalacio/arca";
 import {
   autorizaciones,
   comprobantes,
@@ -15,7 +15,7 @@ import {
   intentosFiscales,
   secuenciasFiscales,
   solicitudesEmision,
-} from "@app/billing-db";
+} from "@nahuellpalacio/billing-db";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { cargarContenido, cargarFila, evento, type ComprobanteFila } from "./comprobantes";
 import { aSolicitudArca } from "./contenido";

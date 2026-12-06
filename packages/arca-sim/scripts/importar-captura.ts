@@ -2,7 +2,7 @@
  * Convierte la captura de catálogos reales de ARCA (la que guarda `ARCA_CAPTURAR=1 pnpm smoke` en
  * certs/captura-homologacion.json) en `src/captura-homologacion.ts`, que es lo que sirve el simulador.
  *
- *   pnpm --filter @app/arca-sim importar-captura [ruta/a/captura-homologacion.json]
+ *   pnpm --filter @nahuellpalacio/arca-sim importar-captura [ruta/a/captura-homologacion.json]
  *
  * Solo se importan CATÁLOGOS públicos de ARCA (tipos, monedas, condiciones de IVA...). Nada del contribuyente: ni CUIT, ni puntos
  * de venta, ni números de comprobante.
@@ -38,7 +38,7 @@ writeFileSync(
   salida,
   `/**
  * Catálogos REALES de ARCA, capturados de homologación el ${captura.capturadoEn.slice(0, 10)} con FEParamGet* (smoke con ARCA_CAPTURAR=1).
- * Son datos públicos de catálogo. NO EDITAR A MANO: regenerar con \`pnpm --filter @app/arca-sim importar-captura\`.
+ * Son datos públicos de catálogo. NO EDITAR A MANO: regenerar con \`pnpm --filter @nahuellpalacio/arca-sim importar-captura\`.
  */
 export type FilaCatalogo = Readonly<Record<string, string>>;
 

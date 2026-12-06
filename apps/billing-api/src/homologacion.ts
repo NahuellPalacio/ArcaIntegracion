@@ -7,7 +7,7 @@
  *
  *  - Por defecto es un PLAN: arma y valida el comprobante, muestra exactamente lo que enviaría y NO llama a ARCA.
  *  - Emitir exige `permitirEmision`. Pedir un ticket nuevo exige además `permitirLogin`. Son dos permisos distintos.
- *  - El ticket se guarda en un archivo con las protecciones de `@app/arca` (nunca en la base en memoria, que se pierde al salir).
+ *  - El ticket se guarda en un archivo con las protecciones de `@nahuellpalacio/arca` (nunca en la base en memoria, que se pierde al salir).
  *  - Emite UN solo comprobante por corrida, y nunca reintenta por su cuenta.
  *  - Todo lo que se intercambia con ARCA queda en archivos, con Token, Sign y CUIT redactados: el formato real de las respuestas
  *    (p. ej. `Observaciones`) es justamente lo que falta verificar.
@@ -25,8 +25,8 @@ import {
   fetchTransport,
   type ComprobanteConsultado,
   type Transport,
-} from "@app/arca";
-import { emisores } from "@app/billing-db";
+} from "@nahuellpalacio/arca";
+import { emisores } from "@nahuellpalacio/billing-db";
 import {
   AlmacenMemoria,
   aPdfInput,
@@ -39,8 +39,8 @@ import {
   type Contexto,
   type ContenidoComprobante,
   type ResultadoEmision,
-} from "@app/billing-core";
-import { TIPOS_COMPROBANTE, facturaDelGrupo, renderComprobantePdf } from "@app/billing-pdf";
+} from "@nahuellpalacio/billing-core";
+import { TIPOS_COMPROBANTE, facturaDelGrupo, renderComprobantePdf } from "@nahuellpalacio/billing-pdf";
 import { crearDbPglite, crearTransaccion } from "./db-pglite";
 import { cuerpoDeMuestra } from "./cuerpo-muestra";
 
@@ -217,7 +217,7 @@ function conceptoDeServicios(c: ContenidoComprobante, concepto: 2 | 3, hoy: stri
 /** El comprobante de prueba: los datos de muestra (ficticios), con el emisor, el punto de venta y la fecha reales. */
 function armarContenido(o: OpcionesEmision, emisorId: string, hoy: string): ContenidoComprobante {
   const info = TIPOS_COMPROBANTE.get(o.tipoComprobante);
-  if (!info) throw new RangeError(`El tipo de comprobante ${o.tipoComprobante} no está entre los que se pueden emitir (ver @app/billing-pdf).`);
+  if (!info) throw new RangeError(`El tipo de comprobante ${o.tipoComprobante} no está entre los que se pueden emitir (ver @nahuellpalacio/billing-pdf).`);
   const esNota = info.clase === "nota-credito" || info.clase === "nota-debito";
   if (esNota && o.asociadoNro === undefined) {
     throw new Error(`El tipo ${o.tipoComprobante} (${info.clase}) corrige otro comprobante: indicá su número (ARCA_ASOCIADO_NRO).`);

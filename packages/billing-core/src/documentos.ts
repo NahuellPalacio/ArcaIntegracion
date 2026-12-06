@@ -1,5 +1,5 @@
-import { autorizaciones, documentosComprobante, emisores } from "@app/billing-db";
-import { renderComprobantePdf } from "@app/billing-pdf";
+import { autorizaciones, documentosComprobante, emisores } from "@nahuellpalacio/billing-db";
+import { renderComprobantePdf } from "@nahuellpalacio/billing-pdf";
 import { and, eq } from "drizzle-orm";
 import { cargarContenido, cargarFila, evento } from "./comprobantes";
 import { aPdfInput } from "./contenido";

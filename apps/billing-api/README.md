@@ -1,14 +1,14 @@
-# @app/billing-api
+# @nahuellpalacio/billing-api
 
-API HTTP mínima (Fastify) sobre `@app/billing-core`, para probar todo sin ARCA. Es una capa fina: toda la lógica está en el
+API HTTP mínima (Fastify) sobre `@nahuellpalacio/billing-core`, para probar todo sin ARCA. Es una capa fina: toda la lógica está en el
 core, así que esta API se puede reemplazar por el módulo NestJS de la app real sin reescribir nada.
 
 ## Levantarlo
 
 ```
-pnpm --filter @app/billing-api dev          # Postgres (PGlite) + ARCA simulado por HTTP + API, todo en memoria
-pnpm --filter @app/billing-api recorrido    # recorrido guiado: 8 casos de punta a punta, guarda los PDF en ./out
-pnpm --filter @app/billing-api test
+pnpm --filter @nahuellpalacio/billing-api dev          # Postgres (PGlite) + ARCA simulado por HTTP + API, todo en memoria
+pnpm --filter @nahuellpalacio/billing-api recorrido    # recorrido guiado: 8 casos de punta a punta, guarda los PDF en ./out
+pnpm --filter @nahuellpalacio/billing-api test
 ```
 
 `dev` imprime la organización, el usuario, el emisor de prueba y las rutas. El recorrido ejecuta: factura A, nota de crédito
@@ -18,14 +18,14 @@ perdido antes de llegar, y 502 con ARCA sin atender consultas; y al final compru
 ## Emitir un comprobante de prueba en ARCA (homologación)
 
 ```
-pnpm --filter @app/billing-api emitir-homologacion
+pnpm --filter @nahuellpalacio/billing-api emitir-homologacion
 ```
 
 Pasa por el mismo orquestador de producción (borrador validado → número según ARCA → `FECAESolicitar` → `FECompConsultar` → PDF), pero emite **un solo comprobante por corrida** y es cauteloso a propósito, porque un comprobante autorizado no se borra (solo se anula con una nota de crédito) y ARCA da un único ticket de 12 h:
 
 - **Por defecto es un plan**: valida el comprobante, muestra el pedido exacto que enviaría y **no llama a ARCA**.
 - **Emitir** exige `ARCA_PERMITIR_EMISION=1`. **Pedir un ticket nuevo** exige además `ARCA_PERMITIR_LOGIN=1`: son dos permisos distintos. Sin ticket vigente y sin el segundo, se detiene antes de ARCA (código 3).
-- El ticket vive en un archivo con las protecciones de `@app/arca` (`certs/ticket-homologacion.json` + copia). Nunca se pide uno nuevo a mitad de la emisión.
+- El ticket vive en un archivo con las protecciones de `@nahuellpalacio/arca` (`certs/ticket-homologacion.json` + copia). Nunca se pide uno nuevo a mitad de la emisión.
 - Cada intercambio con ARCA se guarda en `certs/capturas-emision/` con Token, Sign y CUIT redactados; el **pedido se escribe antes de enviarlo**. Ahí se ve el formato real de las respuestas (p. ej. `Observaciones`).
 - El resultado (también un rechazo) y el PDF quedan en `apps/billing-api/out/homologacion/`. Todo en carpetas ignoradas por git.
 - Tras emitir consulta a ARCA el mismo número y verifica que CAE, número e importe coinciden.

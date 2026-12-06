@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { withOrg } from "@app/billing-db";
-import type { Contexto, Tx } from "@app/billing-core";
+import { withOrg } from "@nahuellpalacio/billing-db";
+import type { Contexto, Tx } from "@nahuellpalacio/billing-core";
 import { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 
-/** Postgres real (WASM) con las migraciones de @app/billing-db aplicadas en orden. */
+/** Postgres real (WASM) con las migraciones de @nahuellpalacio/billing-db aplicadas en orden. */
 export async function crearDbPglite() {
   const pg = new PGlite();
   const dir = new URL("../../../packages/billing-db/drizzle/", import.meta.url);

@@ -10,16 +10,16 @@ importers:
 
   apps/billing-api:
     dependencies:
-      '@app/arca':
+      '@nahuellpalacio/arca':
         specifier: workspace:*
         version: link:../../packages/arca
-      '@app/billing-core':
+      '@nahuellpalacio/billing-core':
         specifier: workspace:*
         version: link:../../packages/billing-core
-      '@app/billing-db':
+      '@nahuellpalacio/billing-db':
         specifier: workspace:*
         version: link:../../packages/billing-db
-      '@app/billing-pdf':
+      '@nahuellpalacio/billing-pdf':
         specifier: workspace:*
         version: link:../../packages/billing-pdf
       fastify:
@@ -29,12 +29,12 @@ importers:
         specifier: ^3.24.1
         version: 3.25.76
     devDependencies:
-      '@app/arca-sim':
-        specifier: workspace:*
-        version: link:../../packages/arca-sim
       '@electric-sql/pglite':
         specifier: ^0.6.1
         version: 0.6.1
+      '@nahuellpalacio/arca-sim':
+        specifier: workspace:*
+        version: link:../../packages/arca-sim
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
@@ -78,7 +78,7 @@ importers:
 
   packages/arca-sim:
     dependencies:
-      '@app/arca':
+      '@nahuellpalacio/arca':
         specifier: workspace:*
         version: link:../arca
       node-forge:
@@ -103,25 +103,25 @@ importers:
 
   packages/billing-core:
     dependencies:
-      '@app/arca':
+      '@nahuellpalacio/arca':
         specifier: workspace:*
         version: link:../arca
-      '@app/billing-db':
+      '@nahuellpalacio/billing-db':
         specifier: workspace:*
         version: link:../billing-db
-      '@app/billing-pdf':
+      '@nahuellpalacio/billing-pdf':
         specifier: workspace:*
         version: link:../billing-pdf
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.1)(@types/pg@8.23.1)(pg@8.23.1)
     devDependencies:
-      '@app/arca-sim':
-        specifier: workspace:*
-        version: link:../arca-sim
       '@electric-sql/pglite':
         specifier: ^0.6.1
         version: 0.6.1
+      '@nahuellpalacio/arca-sim':
+        specifier: workspace:*
+        version: link:../arca-sim
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7

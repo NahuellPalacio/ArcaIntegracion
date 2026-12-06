@@ -1,11 +1,11 @@
-import type { ComprobanteInput } from "@app/arca";
-import type { AsociadoPdf, IvaPdf, LineaPdf, PdfInput, TributoPdf } from "@app/billing-pdf";
+import type { ComprobanteInput } from "@nahuellpalacio/arca";
+import type { AsociadoPdf, IvaPdf, LineaPdf, PdfInput, TributoPdf } from "@nahuellpalacio/billing-pdf";
 import type { EmisorFila } from "./tipos";
 import { aYyyymmdd } from "./util";
 
 /**
  * El comprobante tal como se carga y se congela, en una sola forma. De acá salen el pedido a ARCA y el PDF,
- * y es lo que se hashea. Los nombres siguen los de las columnas de `@app/billing-db`.
+ * y es lo que se hashea. Los nombres siguen los de las columnas de `@nahuellpalacio/billing-db`.
  */
 export interface ContenidoComprobante {
   emisorId: string;

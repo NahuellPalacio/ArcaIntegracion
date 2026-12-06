@@ -1,6 +1,6 @@
 /**
  * Entrada del generador. Son datos puros (strings e ints) con los nombres de las columnas de
- * `@app/billing-db`, de modo que mapear una fila de Drizzle es directo. Los importes son string decimal.
+ * `@nahuellpalacio/billing-db`, de modo que mapear una fila de Drizzle es directo. Los importes son string decimal.
  */
 export interface EmisorPdf {
   /** 11 dígitos */

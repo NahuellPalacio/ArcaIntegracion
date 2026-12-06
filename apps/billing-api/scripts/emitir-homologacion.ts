@@ -27,12 +27,12 @@
  *
  * El CUIT, los datos reales si se usan, los resultados, los PDF y las capturas nunca van al repositorio: variables de entorno y carpetas ignoradas.
  *
- *   pnpm --filter @app/billing-api emitir-homologacion
+ *   pnpm --filter @nahuellpalacio/billing-api emitir-homologacion
  */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ArcaSoapFault, LoginNoPermitidoError, TicketIlegibleError, TicketNoGuardadoError } from "@app/arca";
+import { ArcaSoapFault, LoginNoPermitidoError, TicketIlegibleError, TicketNoGuardadoError } from "@nahuellpalacio/arca";
 import { CASOS_RECHAZO, cuitDelCertificado, datosEmisorFicticios, ejecutarEmision, type CasoRechazo, type Plan } from "../src/homologacion";
 
 const aqui = dirname(fileURLToPath(import.meta.url));

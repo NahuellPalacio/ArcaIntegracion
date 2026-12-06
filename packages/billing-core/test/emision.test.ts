@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { ArcaValidationError } from "@app/arca";
-import { autorizaciones, comprobantes, emisores, eventosComprobante, intentosFiscales, secuenciasFiscales, solicitudesEmision, ticketsAcceso } from "@app/billing-db";
+import { ArcaValidationError } from "@nahuellpalacio/arca";
+import { autorizaciones, comprobantes, emisores, eventosComprobante, intentosFiscales, secuenciasFiscales, solicitudesEmision, ticketsAcceso } from "@nahuellpalacio/billing-db";
 import { asc, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import {

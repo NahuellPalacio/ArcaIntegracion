@@ -2,13 +2,13 @@
  * Recorrido guiado de punta a punta, sin ARCA real: levanta todo en memoria y recorre los casos que importan,
  * guardando cada PDF autorizado en ./out para revisarlo a ojo.
  *
- *   pnpm --filter @app/billing-api recorrido            -> ./out
- *   pnpm --filter @app/billing-api recorrido ./otra     -> ./otra
+ *   pnpm --filter @nahuellpalacio/billing-api recorrido            -> ./out
+ *   pnpm --filter @nahuellpalacio/billing-api recorrido ./otra     -> ./otra
  */
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { autorizaciones } from "@app/billing-db";
+import { autorizaciones } from "@nahuellpalacio/billing-db";
 import { eq } from "drizzle-orm";
 import { crearApp } from "../src/app";
 import { cuerpoDeMuestra, facturaDelGrupo } from "../src/cuerpo-muestra";

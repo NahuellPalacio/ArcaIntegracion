@@ -1,7 +1,7 @@
 /**
  * Levanta TODO en local, sin ARCA: Postgres (PGlite) + ARCA simulado por HTTP + esta API.
  *
- *   pnpm --filter @app/billing-api dev
+ *   pnpm --filter @nahuellpalacio/billing-api dev
  *
  * Todo vive en memoria: al reiniciar se pierde. Es un banco de pruebas, no un entorno persistente.
  */
@@ -39,7 +39,7 @@ console.log(`
     POST /dev/sim/fallas                    programa una falla de ARCA (timeout, 502, rechazo...)
     GET  /dev/sim/llamadas                  qué recibió ARCA
 
-  Para un recorrido completo ya armado:  pnpm --filter @app/billing-api recorrido
+  Para un recorrido completo ya armado:  pnpm --filter @nahuellpalacio/billing-api recorrido
 `);
 
 const salir = async () => {
