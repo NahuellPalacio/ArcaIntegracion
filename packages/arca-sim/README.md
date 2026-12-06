@@ -77,7 +77,7 @@ de venta que `FEParamGetPtosVenta` no lista (el simulador lo rechaza).
 Los rechazos reales vistos (`packages/arca/test/fixtures`): `10016` llega en `<Errors>` fuera del detalle (ARCA lo usó también para una
 fecha de 60 días atrás, donde el simulador modela otra ventana de fechas) y `10242` llega en `<Observaciones><Obs>` dentro del detalle
 (valor de `CondicionIVAReceptorId` inexistente; el simulador usa un código propio 90006 para otra regla). ARCA real aceptó una
-Factura B y una C del mismo CUIT, y no validó el dígito verificador del CUIT del receptor: reglas que el simulador modela distinto.
+Factura B y una C del mismo CUIT, y no validó el dígito verificador del CUIT del receptor (esa validación la hace ahora `@app/arca` antes de enviar): reglas que el simulador modela distinto.
 
 Falta contrastar emitiendo en homologación: otros códigos de rechazo, las ventanas de fecha reales, y los demás códigos de falla del
 WSAA (salvo `alreadyAuthenticated`, son reconstruidos).

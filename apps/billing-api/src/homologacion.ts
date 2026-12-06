@@ -193,7 +193,6 @@ export function discrepancias(c: ComprobanteConsultado | null, contenido: Conten
 export const CASOS_RECHAZO = {
   "fecha-antigua": "fecha del comprobante 60 días atrás (ARCA acepta pocos días de diferencia)",
   "condicion-iva-invalida": "CondicionIVAReceptorId 99, que no existe en ningún catálogo",
-  "cuit-receptor-invalido": "receptor con DocTipo 80 y un CUIT de dígito verificador incorrecto",
 } as const;
 export type CasoRechazo = keyof typeof CASOS_RECHAZO;
 
@@ -203,8 +202,6 @@ function provocarRechazo(c: ContenidoComprobante, caso: CasoRechazo, hoy: string
       return { ...c, fechaComprobante: new Date(Date.parse(`${hoy}T00:00:00Z`) - 60 * 86_400_000).toISOString().slice(0, 10) };
     case "condicion-iva-invalida":
       return { ...c, receptor: { ...c.receptor, condicionIvaId: 99 } };
-    case "cuit-receptor-invalido":
-      return { ...c, receptor: { ...c.receptor, docTipo: 80, docNro: "11111111111", nombre: undefined } };
   }
 }
 

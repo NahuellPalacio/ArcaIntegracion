@@ -41,7 +41,7 @@ Variables:
 | `ARCA_ASOCIADO_NRO` | Obligatoria en notas de crédito/débito: nº del comprobante que corrigen. |
 | `ARCA_CONCEPTO` | `2` (servicios) o `3` (productos y servicios): agrega las fechas del servicio (hoy) y del pago (a 10 días). Sin esto, el concepto de la muestra del tipo. |
 | `ARCA_RECUPERAR_NRO` | Recupera un comprobante que ARCA ya autorizó pero que acá no quedó registrado: consulta ese número (solo lectura, nunca emite ni pide ticket), verifica que coincida y genera el PDF. |
-| `ARCA_PROVOCAR_RECHAZO` | `fecha-antigua`, `condicion-iva-invalida` o `cuit-receptor-invalido`: altera el comprobante a propósito para ver cómo rechaza ARCA (solo al emitir). Ojo: ARCA real aceptó el caso del CUIT inválido, así que consume un número. |
+| `ARCA_PROVOCAR_RECHAZO` | `fecha-antigua` o `condicion-iva-invalida`: altera el comprobante a propósito para ver cómo rechaza ARCA (solo al emitir). Un CUIT de receptor inválido ya no se puede enviar: lo frena la validación local del dígito verificador. |
 | `EMISOR_RAZON_SOCIAL`, `EMISOR_DOMICILIO`, `EMISOR_CONDICION_IVA`, `EMISOR_IIBB`, `EMISOR_INICIO_ACTIVIDADES` | Opcionales. Por defecto son **ficticios** ("EMISOR DE PRUEBA (HOMOLOGACIÓN)", condición según la letra: C → Responsable Monotributo). WSFEv1 no los recibe: solo se imprimen en el PDF. Se pueden pisar para ver el PDF con otros datos. |
 
 Los importes y el detalle son los datos de muestra (ficticios) del tipo elegido, con el receptor como consumidor final en B y C. En la app real, los datos del emisor los carga la institución desde el front y quedan en `emisores` (con RLS por institución), no en el código.

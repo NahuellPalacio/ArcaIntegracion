@@ -87,6 +87,14 @@ describe("validación y errores", () => {
     expect(r.json().codigo).toBe("VALIDACION");
   });
 
+  it("un CUIT de receptor con dígito verificador incorrecto da 422, sin repetir el número en el mensaje", async () => {
+    const r = await post("/comprobantes", cuerpoDe(b.emisorId, 1, { receptor: { docTipo: 80, docNro: "20000000002", nombre: "Cliente", condicionIvaId: 1 } }));
+    expect(r.statusCode).toBe(422);
+    expect(r.json().codigo).toBe("VALIDACION");
+    expect(r.json().mensaje).toMatch(/CUIT\/CUIL\/CDI válido/);
+    expect(r.body).not.toContain("20000000002");
+  });
+
   it("emisor inexistente da 404", async () => {
     const r = await post("/comprobantes", cuerpoDe(randomUUID(), 6));
     expect(r.statusCode).toBe(404);

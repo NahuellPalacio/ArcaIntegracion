@@ -46,7 +46,7 @@ cualquier punto de venta.
 - **Rechazos reales, dos formatos distintos** (ambos con `Resultado R` y `<CAE />` vacío):
   - `10016` ("El numero o fecha del comprobante no se corresponde con el proximo a autorizar") llegó en `<Errors>`, **afuera** del detalle. Se provocó con una fecha 60 días atrás: ARCA no dio un error específico de ventana de fechas, usó el mismo código que para una numeración fuera de orden.
   - `10242` ("El campo Condicion IVA receptor no es un valor permitido") llegó en `<Observaciones><Obs>`, **dentro** del detalle. Se provocó con `CondicionIVAReceptorId` 99.
-- **ARCA no validó el CUIT del receptor:** aprobó un `DocTipo 80` con CUIT de dígito verificador inválido (y combinado con condición "consumidor final") sin ninguna observación. Esa validación, si hace falta, es nuestra.
+- **ARCA no validó el CUIT del receptor:** aprobó un `DocTipo 80` con CUIT de dígito verificador inválido (y combinado con condición "consumidor final") sin ninguna observación. Por eso la validación es nuestra: `assertComprobante` (y con él `crearBorrador` y la API, que responde 422) rechaza localmente un CUIT, CUIL o CDI de receptor (DocTipo 80, 86, 87) cuyo dígito verificador no cierra, sin repetir el número en el mensaje. Valida el **formato**: que la persona exista en el padrón lo consulta ARCA (observación `10017` en la Factura A), y no lo validamos nosotros.
 - Un rechazo no consumió el número: el siguiente comprobante autorizado siguió la numeración.
 
 **Verificado contra ARCA real, tercera ronda (2026-12-06):** los tres tipos de comprobante que faltaban fueron autorizados, cada uno con `FECompConsultar` coincidente y su PDF:
