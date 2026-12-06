@@ -73,3 +73,19 @@ Y es el simulador de ARCA, no ARCA: lo que se ejercita es la base y el orquestad
 
 `certs/` (clave privada y CSR de homologación) está en `.gitignore`, igual que `*.key`, `*.crt` y `*.pem`. La clave privada
 nunca se pega en un chat ni se sube al repositorio. En la base se guarda cifrada (AES-256-GCM, atada al emisor).
+
+## Publicación en npm
+
+`@nahuellpalacio/arca`, `billing-db`, `billing-pdf`, `billing-core` y `arca-sim` se publican en npm con acceso público; los consume
+PagitoPacientes. `apps/billing-api` no se publica. Cada paquete compila a `dist/` (ESM + `.d.ts`, Node 22) y publica solo `dist/`, el
+README y, en `billing-db`, `drizzle/` (migraciones y journal). Los paquetes se dependen entre sí como `peerDependencies`, para que la
+app tenga una sola copia de cada uno y de `drizzle-orm`.
+
+```
+pnpm build                              # dist/ de cada paquete
+pnpm -r exec pnpm pack --pack-destination ../../tarballs   # para probar los tarballs antes de publicar
+npm login
+pnpm -r publish --access public         # en orden de dependencias; workspace:^ se publica como ^<versión>
+```
+
+Versión en bloque: subir la misma versión en los cinco `package.json` antes de publicar.
