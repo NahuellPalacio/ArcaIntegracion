@@ -9,6 +9,7 @@ Monorepo pnpm. Todo se puede probar sin certificado ni conexión a ARCA.
 | [`@app/billing-pdf`](packages/billing-pdf) | PDF y QR de los 27 tipos de comprobante. |
 | [`@app/arca-sim`](packages/arca-sim) | ARCA simulado (WSAA + WSFEv1) con fallas programables. **Es un modelo, no ARCA.** |
 | [`@app/billing-core`](packages/billing-core) | El orquestador de la emisión: idempotencia, resultado incierto, conciliación, numeración, PDF. |
+| [`@app/billing-worker`](packages/billing-worker) | Worker (pg-boss) que retoma lo que no pudo terminar: reintentos con espera, barrido de todas las instituciones, avisos. |
 | [`@app/billing-api`](apps/billing-api) | API HTTP mínima para probar todo. |
 
 ## Primeros pasos
