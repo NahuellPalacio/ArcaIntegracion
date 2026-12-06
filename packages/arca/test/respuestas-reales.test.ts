@@ -69,6 +69,14 @@ describe("FECAESolicitar: rechazos reales de homologación (2026-12-06)", () => 
     expect(r.uncertain).toBe(false);
   });
 
+  it("aprobación CON observaciones (10017, Factura A cuyo receptor no está en los padrones): A, con CAE, y la observación se lee", async () => {
+    const r = await clienteCon(fixture("fecaesolicitar-aprobado-con-observaciones-10017-homologacion.xml")).caeSolicitar(facturaC);
+    expect(r).toMatchObject({ resultado: "A", cae: "86491144668474", caeFchVto: "20261216", cbteDesde: "1", errors: [], uncertain: false });
+    expect(r.observaciones).toEqual([
+      { code: 10017, msg: "Factura individual, DocTipo: 80, DocNro 20000000001 no se encuentra registrado en los padrones de AFIP o se encuentra inactivo." },
+    ]);
+  });
+
   it("ARCA aprobó un DocTipo 80 con CUIT de dígito verificador inválido (11111111111), sin observaciones", async () => {
     const r = await clienteCon(fixture("fecaesolicitar-aprobado-cuit-receptor-invalido-homologacion.xml")).caeSolicitar(facturaC);
     expect(r).toMatchObject({ resultado: "A", cae: "86491144667473", caeFchVto: "20261216", cbteDesde: "3", observaciones: [], errors: [] });

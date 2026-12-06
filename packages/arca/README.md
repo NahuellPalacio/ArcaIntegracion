@@ -36,7 +36,9 @@ Un rechazo llega con `Resultado R`, `<CAE />` vacío y el motivo en uno de **dos
 - `<Errors><Err><Code>…</Code><Msg>…</Msg></Err></Errors>` al final del resultado, fuera del detalle (visto: `10016`).
 - `<Observaciones><Obs><Code>…</Code><Msg>…</Msg></Obs></Observaciones>` dentro de `FECAEDetResponse` (visto: `10242`).
 
-ARCA aceptó una Factura B y una C del mismo CUIT, y aprobó un `DocTipo 80` con CUIT de dígito verificador inválido sin observaciones.
+Una aprobación **con observaciones** trae `Resultado A`, el CAE y `<Observaciones><Obs>` dentro del detalle (visto: `10017`, receptor de una Factura A que no figura en los padrones). La observación informa, no rechaza.
+
+ARCA aceptó una Factura B y una C del mismo CUIT, y aprobó un `DocTipo 80` con CUIT de dígito verificador inválido sin observaciones (en una Factura C; en una A, ARCA sí observó que el CUIT no estaba en los padrones). También aceptó el formato del pedido con `CbtesAsoc` (nota de crédito), `Tributos` + `Iva` con dos alícuotas, y las fechas de servicio (concepto 2).
 
 ## Qué falta validar contra homologación
 

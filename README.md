@@ -49,10 +49,16 @@ cualquier punto de venta.
 - **ARCA no validó el CUIT del receptor:** aprobó un `DocTipo 80` con CUIT de dígito verificador inválido (y combinado con condición "consumidor final") sin ninguna observación. Esa validación, si hace falta, es nuestra.
 - Un rechazo no consumió el número: el siguiente comprobante autorizado siguió la numeración.
 
+**Verificado contra ARCA real, tercera ronda (2026-12-06):** los tres tipos de comprobante que faltaban fueron autorizados, cada uno con `FECompConsultar` coincidente y su PDF:
+- **Nota de crédito C** (tipo 13) con `CbtesAsoc` apuntando a la Factura C nº 2: ARCA aceptó el formato del pedido.
+- **Factura A** (tipo 1) con dos alícuotas de IVA (10,5 % y 21 %) y una percepción de Ingresos Brutos (`Tributos`): total $1792,50. ARCA aceptó el orden de `Tributos` e `Iva` del pedido.
+- **Factura C de servicios** (concepto 2) con `FchServDesde`, `FchServHasta` y `FchVtoPago`.
+- **Aprobación con observaciones**, formato real: `Resultado A` y `<Observaciones><Obs>` dentro del detalle, antes del CAE. La Factura A salió con la observación `10017` ("DocNro … no se encuentra registrado en los padrones de AFIP o se encuentra inactivo"): ARCA sí consulta el padrón del receptor en la Factura A (observa, no rechaza), pero no lo hizo en la Factura C con un CUIT inválido.
+
 **No verificado, depende de seguir emitiendo en homologación (fase C):**
-- Otros códigos de rechazo y observaciones; solo se vieron `10016` y `10242`.
+- Otros códigos de rechazo y observaciones; solo se vieron `10016`, `10242` y `10017`.
 - Qué tipos admite cada condición de emisor en producción, y las leyendas legales de cada tipo de PDF.
-- Notas de crédito y comprobantes con tributos o servicios (solo se emitieron facturas de productos).
+- Notas de débito, comprobantes en moneda extranjera, y los tipos FCE MiPyME y de uso especial.
 - Que el QR se escanee con un celular y con el validador de ARCA (decodifica bien, pero no se escaneó con la app).
 
 **No verificado, depende de un Postgres real:** el bloqueo entre conexiones (`FOR UPDATE`, advisory locks, carreras sobre
