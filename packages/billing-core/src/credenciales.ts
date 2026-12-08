@@ -1,9 +1,20 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { X509Certificate, createHash } from "node:crypto";
-import { Wsfev1Client, ensureTicket, type Ticket, type TicketStore, type Transport } from "@nahuellpalacio/arca";
+import {
+  ConstanciaInscripcionClient,
+  PadronA13Client,
+  SERVICIO_CONSTANCIA_INSCRIPCION,
+  SERVICIO_PADRON_A13,
+  Wsfev1Client,
+  ensureTicket,
+  type AuthData,
+  type Ticket,
+  type TicketStore,
+  type Transport,
+} from "@nahuellpalacio/arca";
 import { credencialesArca, decryptSecret, encryptSecret, secretContext, ticketsAcceso, type KeyRing } from "@nahuellpalacio/billing-db";
 import { and, eq, sql } from "drizzle-orm";
-import type { ArcaGateway, Contexto, EmisorFila, Tx } from "./tipos";
+import type { ArcaGateway, Contexto, EmisorFila, PadronGateway, Tx } from "./tipos";
 
 type Transaccion = Contexto["transaccion"];
 
@@ -152,5 +163,29 @@ export function crearFabricaGateway(o: OpcionesFabrica): (emisor: EmisorFila) =>
       },
     });
     return gatewayWsfe(cliente);
+  };
+}
+
+/**
+ * Arma las consultas al padrón de un emisor con su mismo certificado. Cada servicio (ws_sr_padron_a13,
+ * ws_sr_constancia_inscripcion) tiene su ticket de WSAA guardado aparte en `tickets_acceso`, así que no compite con el de wsfe.
+ * El certificado tiene que tener esos servicios autorizados en ARCA; si no, WSAA responde coe.notAuthorized.
+ */
+export function crearFabricaPadron(o: OpcionesFabrica): (emisor: EmisorFila) => Promise<PadronGateway> {
+  return async (emisor) => {
+    const cred = await o.transaccion(emisor.organizacionId, (tx) => cargarCredencial(tx, emisor.organizacionId, emisor.id, o.keyring));
+    if (!cred) throw new Error(`El emisor ${emisor.cuit} no tiene una credencial activa de ARCA`);
+    const env = emisor.ambiente;
+    const auth = (servicio: string) => {
+      const store = new DbTicketStore(o.transaccion, emisor.organizacionId, emisor.id, o.keyring, servicio);
+      return async (): Promise<AuthData> => {
+        const t = await ensureTicket(store, { env, service: servicio, ...cred, transport: o.transport, now: o.ahora?.() });
+        return { token: t.token, sign: t.sign };
+      };
+    };
+    const comun = { env, cuitRepresentada: emisor.cuit, transport: o.transport, timeoutMs: o.timeoutMs };
+    const a13 = new PadronA13Client({ ...comun, getAuth: auth(SERVICIO_PADRON_A13) });
+    const constancia = new ConstanciaInscripcionClient({ ...comun, getAuth: auth(SERVICIO_CONSTANCIA_INSCRIPCION) });
+    return { persona: (cuit) => a13.getPersona(cuit), constancia: (cuit) => constancia.getPersona(cuit) };
   };
 }

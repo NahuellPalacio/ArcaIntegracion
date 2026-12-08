@@ -1,4 +1,4 @@
-import type { CaeResult, CodeMsg, ComprobanteConsultado, ComprobanteInput } from "@nahuellpalacio/arca";
+import type { CaeResult, CodeMsg, ComprobanteConsultado, ComprobanteInput, ConstanciaInscripcion, PersonaPadron } from "@nahuellpalacio/arca";
 import type { emisores, estadoComprobanteEnum } from "@nahuellpalacio/billing-db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 
@@ -20,6 +20,14 @@ export interface ArcaGateway {
   consultar(tipo: number, ptoVta: number, nro: number): Promise<ComprobanteConsultado | null>;
 }
 
+/** Consultas al padrón de ARCA con el certificado del emisor (cada una con su ticket de WSAA). */
+export interface PadronGateway {
+  /** Consulta a Padrón Alcance 13: nombre o razón social y domicilios. */
+  persona(cuit: string): Promise<PersonaPadron>;
+  /** Constancia de inscripción: impuestos inscriptos. */
+  constancia(cuit: string): Promise<ConstanciaInscripcion>;
+}
+
 /** Dónde se guardan los PDF. En producción: S3/GCS; acá, memoria o disco. */
 export interface AlmacenDocumentos {
   guardar(clave: string, datos: Buffer): Promise<void>;
@@ -33,6 +41,8 @@ export interface Contexto {
    */
   transaccion<T>(org: string, fn: (tx: Tx) => Promise<T>): Promise<T>;
   gateway(emisor: EmisorFila): Promise<ArcaGateway> | ArcaGateway;
+  /** Opcional: solo lo necesita `consultarPadron`. Producción: `crearFabricaPadron(...)`. */
+  padron?(emisor: EmisorFila): Promise<PadronGateway> | PadronGateway;
   almacen: AlmacenDocumentos;
   ahora(): Date;
   /** Un intento ENVIANDO más viejo que esto se considera abandonado (proceso caído). Default 120 000 ms. */

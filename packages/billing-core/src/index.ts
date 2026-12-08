@@ -5,3 +5,4 @@ export * from "./emision";
 export * from "./documentos";
 export * from "./credenciales";
 export * from "./almacen";
+export * from "./padron";
