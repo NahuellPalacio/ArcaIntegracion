@@ -1,11 +1,25 @@
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { ArcaTransportError, URLS, asArray, esc, isNode, parseXml, str, type CodeMsg, type Transport, type XmlNode } from "@nahuellpalacio/arca";
+import {
+  ArcaTransportError,
+  SERVICIO_CONSTANCIA_INSCRIPCION,
+  SERVICIO_PADRON_A13,
+  URLS,
+  asArray,
+  esc,
+  isNode,
+  parseXml,
+  str,
+  type CodeMsg,
+  type Transport,
+  type XmlNode,
+} from "@nahuellpalacio/arca";
 import { COD, TIPOS_POR_CONDICION, TIPO_POR_ID, type CondicionEmisor } from "./catalogos";
 import { CAPTURA, type FilaCatalogo } from "./captura-homologacion";
 import { CmsInvalido, verificarCms } from "./cms";
 import { huellaDe } from "./cert";
+import { constanciaXml, personaA13Xml, type PersonaSim } from "./padron";
 import { evaluarCae, type DetReq } from "./reglas";
 
 // ---------------------------------------------------------------------------------------------
@@ -20,7 +34,12 @@ export interface EmisorSim {
   certPem: string;
   /** Reemplaza la tabla de tipos permitidos de la condición. */
   tiposPermitidos?: number[];
+  /** Servicios que el certificado tiene autorizados en WSAA. Default: wsfe y los dos de padrón. */
+  servicios?: string[];
 }
+
+/** A qué servicio va un pedido (sale de la URL). */
+export type ServicioSim = "wsaa" | "wsfev1" | "padron-a13" | "constancia";
 
 /** Fallas y desvíos que se pueden programar para el próximo llamado a un método. */
 export type Falla =
@@ -53,7 +72,7 @@ export interface Peek {
 
 export interface Llamada {
   n: number;
-  servicio: "wsaa" | "wsfev1";
+  servicio: ServicioSim;
   metodo: string;
   cuit?: string;
   ptoVta?: number;
@@ -78,6 +97,8 @@ export interface Autorizado {
 export interface SimOptions {
   ahora?: () => Date;
   horasTicket?: number;
+  /** Personas que conoce el padrón simulado (ver PADRON_PRUEBA). */
+  padron?: readonly PersonaSim[];
 }
 
 type Respuesta = { status: number; text: string } | { drop: true };
@@ -123,7 +144,15 @@ const isoAr = (ms: number) => new Date(ms - 3 * 3_600_000).toISOString().replace
 const importe = (c: string) => String(c).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const n = (v: unknown) => (v === undefined ? undefined : Number(v));
-const esWsaa = (url: string) => (Object.values(URLS.wsaa) as string[]).includes(url);
+const SERVICIOS_DEFAULT = ["wsfe", SERVICIO_PADRON_A13, SERVICIO_CONSTANCIA_INSCRIPCION];
+const SERVICIOS_HTTP: readonly ServicioSim[] = ["wsaa", "wsfev1", "padron-a13", "constancia"];
+const esDe = (urls: Record<string, string>, url: string) => Object.values(urls).includes(url);
+function servicioDe(url: string): ServicioSim {
+  if (esDe(URLS.wsaa, url)) return "wsaa";
+  if (esDe(URLS.padronA13, url)) return "padron-a13";
+  if (esDe(URLS.constanciaInscripcion, url)) return "constancia";
+  return "wsfev1";
+}
 
 // ---------------------------------------------------------------------------------------------
 // El simulador
@@ -135,6 +164,7 @@ export class ArcaSim {
   private readonly ticketsPorCert = new Map<string, Ticket>(); // huella:servicio -> ticket
   private readonly ultimos = new Map<string, number>();
   private readonly autorizados = new Map<string, Autorizado>();
+  private readonly personas = new Map<string, PersonaSim>();
   private fallas: FallaProgramada[] = [];
   private contadorCae = 0;
   private contadorLlamadas = 0;
@@ -144,6 +174,15 @@ export class ArcaSim {
   constructor(opts: SimOptions = {}) {
     this.ahora = opts.ahora ?? (() => new Date());
     this.msTicket = (opts.horasTicket ?? 12) * 3_600_000;
+    if (opts.padron) this.cargarPadron(opts.padron);
+  }
+
+  /** Agrega (o reemplaza) personas en el padrón simulado. */
+  cargarPadron(personas: readonly PersonaSim[]): void {
+    for (const p of personas) {
+      if (!/^\d{11}$/.test(p.cuit)) throw new Error("cuit debe tener 11 dígitos");
+      this.personas.set(p.cuit, p);
+    }
   }
 
   // ----- Configuración y control --------------------------------------------------------------
@@ -180,8 +219,7 @@ export class ArcaSim {
   // ----- Transportes -------------------------------------------------------------------------
   /** Transporte en proceso para inyectar en `login()` y `Wsfev1Client`. Respeta `timeoutMs` como lo haría fetch. */
   readonly transport: Transport = async (req) => {
-    const servicio = esWsaa(req.url) ? "wsaa" : "wsfev1";
-    const trabajo = this.handle(servicio, req.body);
+    const trabajo = this.handle(servicioDe(req.url), req.body);
     trabajo.catch(() => undefined); // si el cliente ya se rindió, que no quede una promesa rechazada suelta
     let timer: NodeJS.Timeout | undefined;
     const limite = new Promise<never>((_, rej) => {
@@ -200,7 +238,7 @@ export class ArcaSim {
   static transportHacia(baseUrl: string): Transport {
     const base = baseUrl.replace(/\/$/, "");
     return async ({ url, body, soapAction, timeoutMs }) => {
-      const ruta = esWsaa(url) ? "/wsaa" : "/wsfev1";
+      const ruta = `/${servicioDe(url)}`;
       try {
         const res = await fetch(`${base}${ruta}`, {
           method: "POST",
@@ -220,7 +258,7 @@ export class ArcaSim {
       const trozos: Buffer[] = [];
       req.on("data", (t: Buffer) => trozos.push(t));
       req.on("end", () => {
-        const servicio = req.url?.startsWith("/wsaa") ? "wsaa" : req.url?.startsWith("/wsfev1") ? "wsfev1" : undefined;
+        const servicio = SERVICIOS_HTTP.find((s) => req.url === `/${s}` || req.url?.startsWith(`/${s}?`));
         if (!servicio) {
           res.writeHead(404).end("no existe");
           return;
@@ -246,7 +284,7 @@ export class ArcaSim {
   }
 
   // ----- Despacho ----------------------------------------------------------------------------
-  async handle(servicio: "wsaa" | "wsfev1", body: string): Promise<Respuesta> {
+  async handle(servicio: ServicioSim, body: string): Promise<Respuesta> {
     let cuerpo: XmlNode;
     let metodo: string;
     try {
@@ -295,7 +333,7 @@ export class ArcaSim {
 
     let r: Respuesta;
     try {
-      r = servicio === "wsaa" ? this.wsaa(metodo, call) : this.wsfe(metodo, call, falla);
+      r = servicio === "wsaa" ? this.wsaa(metodo, call) : servicio === "wsfev1" ? this.wsfe(metodo, call, falla) : this.padron(servicio, metodo, call);
     } catch (err) {
       log(`error:${(err as Error).message}`);
       return { status: 500, text: faultXml("soap:Server", `Error interno del simulador: ${(err as Error).message}`) };
@@ -351,7 +389,7 @@ export class ArcaSim {
       const exp = Date.parse(str(header, "expirationTime") ?? "");
       if (!servicio || Number.isNaN(gen) || Number.isNaN(exp)) return fault("ns1:xml.bad", "TRA mal formado");
       if (ahora.getTime() < gen || ahora.getTime() > exp) return fault("ns1:xml.expired", "El TRA está fuera de su ventana de validez");
-      if (servicio !== "wsfe") return fault("ns1:coe.notAuthorized", `Computador no autorizado a acceder al servicio ${servicio}`);
+      if (!(emisor.servicios ?? SERVICIOS_DEFAULT).includes(servicio)) return fault("ns1:coe.notAuthorized", `Computador no autorizado a acceder al servicio ${servicio}`);
 
       const previo = this.ticketsPorCert.get(`${cms.huella}:${servicio}`);
       if (previo && previo.expira > ahora.getTime()) {
@@ -380,6 +418,38 @@ export class ArcaSim {
       if (err instanceof CmsInvalido) return fault(err.faultCode, err.message);
       throw err;
     }
+  }
+
+  // ----- Padrón (A13 y constancia de inscripción) -----------------------------------------------
+  private padron(servicio: "padron-a13" | "constancia", metodo: string, call: XmlNode): Respuesta {
+    const a13 = servicio === "padron-a13";
+    const ns = a13 ? "http://a13.soap.ws.server.puc.sr/" : "http://a5.soap.ws.server.puc.sr/";
+    const ok = (inner: string): Respuesta => ({ status: 200, text: sobre(`<ns2:${metodo}Response xmlns:ns2="${ns}">${inner}</ns2:${metodo}Response>`) });
+    const fault = (msg: string): Respuesta => ({ status: 500, text: faultXml("soap:Server", msg) });
+    if (metodo === "dummy") return ok("<return><appserver>OK</appserver><authserver>OK</authserver><dbserver>OK</dbserver></return>");
+    if (metodo !== (a13 ? "getPersona" : "getPersona_v2")) return { status: 500, text: faultXml("soap:Client", `Método desconocido: ${metodo}`) };
+
+    const token = str(call, "token");
+    const sign = str(call, "sign");
+    if (!token || !sign) return fault("Falta token y/o sign.");
+    const tk = this.tickets.get(token);
+    const esperado = a13 ? SERVICIO_PADRON_A13 : SERVICIO_CONSTANCIA_INSCRIPCION;
+    if (!tk || tk.sign !== sign || tk.expira <= this.ahora().getTime() || tk.servicio !== esperado) return fault("No autorizado, par token/sign invalido.");
+    const representada = str(call, "cuitRepresentada");
+    if (!representada) return fault("Debe enviar la CUIT representada");
+    if (representada !== tk.cuit) return fault(`Este token no le permite actuar en representacion de la CUIT ${representada}`);
+
+    const id = str(call, "idPersona") ?? "";
+    if (!/^\d{11}$/.test(id)) return fault("El Id de la persona no es valido");
+    const p = this.personas.get(id);
+    const meta = `<metadata><fechaHora>${isoAr(this.ahora().getTime())}</fechaHora><servidor>arca-sim</servidor></metadata>`;
+    if (a13) {
+      if (!p) return fault("La Clave (CUIT/CUIL) consultada es inexistente");
+      if (p.estadoClave === "INACTIVO") return fault("La clave (CUIT/CUIL) consultada se encuentra INACTIVA");
+      return ok(`<personaReturn>${meta}${personaA13Xml(p)}</personaReturn>`);
+    }
+    if (!p) return ok(`<personaReturn><errorConstancia><error>No existe persona con ese Id</error><idPersona>${id}</idPersona></errorConstancia>${meta}</personaReturn>`);
+    return ok(`<personaReturn>${constanciaXml(p)}${meta}</personaReturn>`);
   }
 
   // ----- WSFEv1 ------------------------------------------------------------------------------

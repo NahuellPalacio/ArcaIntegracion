@@ -89,7 +89,7 @@ describe("WSAA simulado, usando el login() real", () => {
     expect((err as ArcaSoapFault).faultCode).toContain("expired");
   });
 
-  it("solo atiende el servicio wsfe", async () => {
+  it("no atiende servicios que el certificado no tiene autorizados (por defecto: wsfe y los dos de padrón)", async () => {
     const { p, reloj } = simConEmisor();
     const err = await login({ ...p, service: "ws_sr_padron_a5", now: reloj.ahora }).catch((e) => e);
     expect((err as ArcaSoapFault).faultCode).toContain("notAuthorized");
