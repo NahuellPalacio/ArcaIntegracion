@@ -105,6 +105,9 @@ export class DatosFiscalesIncompletos extends Error {
 }
 
 /** Entrada del generador de PDF. Falla si el emisor no tiene cargados sus datos fiscales. */
+/** Marca de agua de los PDF de un emisor de homologación. */
+export const MARCA_HOMOLOGACION = "HOMOLOGACIÓN · SIN VALIDEZ FISCAL";
+
 export function aPdfInput(
   c: ContenidoComprobante,
   numero: number,
@@ -159,5 +162,7 @@ export function aPdfInput(
       otrosImpuestosNacionalesIndirectos: c.otrosImpuestosNacionalesIndirectos,
     },
     autorizacion: { cae: aut.cae, caeVencimiento: aut.caeVencimiento },
+    // Un comprobante de homologación tiene CAE y QR como uno real: la marca evita que se use como tal.
+    ...(emisor.ambiente === "homologacion" ? { marcaAgua: MARCA_HOMOLOGACION } : {}),
   };
 }
