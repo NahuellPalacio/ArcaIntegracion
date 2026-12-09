@@ -13,7 +13,7 @@ import { aCentavos, formatFecha, formatMoneda, formatNumero, limpiarTexto, pad }
 import type { PdfInput } from "./types";
 
 /** Se guarda en `documentos_comprobante.version_plantilla`. Subirla cuando cambie el diseño o los textos. */
-export const VERSION_PLANTILLA = "arca-pdf/1.0.0";
+export const VERSION_PLANTILLA = "arca-pdf/1.1.0";
 
 const MARGEN = 28;
 const ALTO_PIE = 112;
@@ -327,6 +327,8 @@ export function buildDocDefinition(i: PdfInput, tipo: TipoComprobanteInfo, qrPng
       creationDate: new Date(`${c.fechaComprobante}T12:00:00Z`),
     },
     content: contenido,
+    // Gris y casi transparente: se lee de un vistazo y no tapa los datos. Fuente y ángulo, los del documento.
+    ...(i.marcaAgua ? { watermark: { text: limpiarTexto(i.marcaAgua), color: "#6b7280", opacity: 0.18, bold: true } } : {}),
     footer: (pagina: number, paginas: number): Content => ({
       margin: [MARGEN, 4, MARGEN, 0],
       columns: [

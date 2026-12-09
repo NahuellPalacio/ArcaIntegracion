@@ -44,6 +44,7 @@ function validar(i: PdfInput): TipoComprobanteInfo {
 
   if (!/^\d{11}$/.test(e.cuit)) fallo(`CUIT del emisor inválido: ${e.cuit}`);
   if (!e.razonSocial.trim()) fallo("Falta la razón social del emisor");
+  if (i.marcaAgua !== undefined && (!i.marcaAgua.trim() || i.marcaAgua.length > 60)) fallo("La marca de agua tiene que tener entre 1 y 60 caracteres");
   if (e.inicioActividades !== undefined && !esFechaISO(e.inicioActividades)) fallo("inicioActividades debe ser YYYY-MM-DD");
 
   if (!entero(c.puntoVenta, 1, 99999)) fallo(`Punto de venta fuera de rango: ${c.puntoVenta}`);

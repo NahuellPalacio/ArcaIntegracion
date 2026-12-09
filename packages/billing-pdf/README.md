@@ -24,6 +24,10 @@ const { pdf, sha256, versionPlantilla, qrUrl } = await renderComprobantePdf({
 Los nombres de campo siguen los de las columnas de `@nahuellpalacio/billing-db`, así que mapear una fila de Drizzle es directo.
 Todos los importes son `string` decimal; se operan con BigInt, nunca con floats.
 
+**Marca de agua.** `marcaAgua: "HOMOLOGACIÓN · SIN VALIDEZ FISCAL"` imprime ese texto en diagonal, gris y casi transparente, sobre
+cada página (hasta 60 caracteres). Sirve para los comprobantes de homologación, que tienen CAE y QR como uno real.
+`@nahuellpalacio/billing-core` la pone sola cuando el emisor es de homologación.
+
 Para ver los 27 tipos con datos ficticios: `pnpm --filter @nahuellpalacio/billing-pdf demo ./salida`.
 
 ## Tipos de comprobante
