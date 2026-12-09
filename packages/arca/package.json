@@ -2,6 +2,7 @@
   "name": "@nahuellpalacio/arca",
   "version": "0.1.0",
   "description": "Adaptador de ARCA (AFIP): autenticación WSAA con firma CMS y cliente WSFEv1 v4.8.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +16,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
   "engines": {

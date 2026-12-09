@@ -2,6 +2,7 @@
   "name": "@nahuellpalacio/arca-sim",
   "version": "0.1.0",
   "description": "ARCA simulado (WSAA + WSFEv1) con fallas programables, para pruebas sin red. Es un modelo, no ARCA.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +16,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
   "engines": {

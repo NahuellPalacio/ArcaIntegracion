@@ -2,6 +2,7 @@
   "name": "@nahuellpalacio/billing-db",
   "version": "0.1.0",
   "description": "Modelo de datos de facturación electrónica (Drizzle, Postgres): RLS por institución, idempotencia, inmutabilidad.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,7 +23,8 @@
     "dist",
     "README.md",
     "drizzle",
-    "!drizzle/meta/*_snapshot.json"
+    "!drizzle/meta/*_snapshot.json",
+    "LICENSE"
   ],
   "sideEffects": false,
   "engines": {

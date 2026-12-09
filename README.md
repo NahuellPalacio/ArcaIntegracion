@@ -89,3 +89,7 @@ pnpm -r publish --access public         # en orden de dependencias; workspace:^ 
 ```
 
 Versión en bloque: subir la misma versión en los cinco `package.json` antes de publicar.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE); cada paquete publicado lleva su copia.

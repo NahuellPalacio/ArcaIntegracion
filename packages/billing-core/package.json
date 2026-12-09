@@ -2,6 +2,7 @@
   "name": "@nahuellpalacio/billing-core",
   "version": "0.1.0",
   "description": "Orquestador de la emisión de comprobantes con ARCA: idempotencia, resultado incierto, conciliación, numeración, PDF.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +16,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
   "engines": {

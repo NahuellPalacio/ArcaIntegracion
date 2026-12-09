@@ -2,6 +2,7 @@
   "name": "@nahuellpalacio/billing-pdf",
   "version": "0.1.0",
   "description": "Representación gráfica (PDF con QR) de los comprobantes electrónicos de ARCA.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,7 +21,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
   "engines": {
