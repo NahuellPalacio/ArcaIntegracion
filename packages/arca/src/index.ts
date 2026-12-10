@@ -6,3 +6,4 @@ export * from "./amounts";
 export * from "./xml";
 export * from "./ticket-archivo";
 export * from "./cuit";
+export * from "./padron";

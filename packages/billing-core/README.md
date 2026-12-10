@@ -51,8 +51,9 @@ Un error de cabecera de otro tipo (p. ej. punto de venta no habilitado) es un re
 | `generarDocumento`, `leerDocumento` | PDF y QR (de `@nahuellpalacio/billing-pdf`), con verificación de integridad por sha256. |
 | `registrarCredencial`, `DbTicketStore`, `crearFabricaGateway` | Certificado y clave cifrados (AES-256-GCM) y ticket de WSAA en la base, con lock de Postgres. |
 | `AlmacenMemoria`, `AlmacenDisco` | Dónde se guardan los PDF. Producción: S3/GCS. |
+| `consultarPadron`, `crearFabricaPadron` | Datos de un receptor por CUIT con el certificado del emisor: nombre y domicilios (padrón A13) y condición de IVA sugerida (constancia de inscripción). Si falta autorizar uno de los dos servicios, sigue con lo que hay y lo avisa. No toca comprobantes. |
 
-El `Contexto` inyecta la transacción (`withOrg` + rol `app_facturacion`), el gateway de ARCA, el almacén y el reloj.
+El `Contexto` inyecta la transacción (`withOrg` + rol `app_facturacion`), el gateway de ARCA, el almacén y el reloj; `padron` es opcional (solo para `consultarPadron`).
 
 ## Cómo se prueba
 

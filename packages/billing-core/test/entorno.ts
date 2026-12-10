@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Wsfev1Client, login } from "@nahuellpalacio/arca";
-import { ArcaSim, crearCertificadoPrueba, type CondicionEmisor } from "@nahuellpalacio/arca-sim";
+import { ArcaSim, PADRON_PRUEBA, crearCertificadoPrueba, type CondicionEmisor } from "@nahuellpalacio/arca-sim";
 import { emisores, withOrg, type KeyRing } from "@nahuellpalacio/billing-db";
 import { facturaDelGrupo } from "@nahuellpalacio/billing-pdf";
 import { muestra } from "@nahuellpalacio/billing-pdf/muestras";
@@ -13,6 +13,7 @@ import {
   AlmacenMemoria,
   crearBorrador,
   crearFabricaGateway,
+  crearFabricaPadron,
   emitirComprobante,
   registrarCredencial,
   type ArcaGateway,
@@ -68,15 +69,17 @@ export interface OpcionesEntorno {
   sinDatosFiscales?: boolean;
   /** Puntos de venta habilitados en el simulador. */
   ptosVenta?: number[];
+  /** Servicios que el certificado tiene autorizados en el WSAA simulado (default: wsfe y los dos de padrón). */
+  servicios?: string[];
 }
 
 export async function crearEntorno(db: Db, o: OpcionesEntorno = {}): Promise<Entorno> {
   const org = randomUUID();
   const cuit = cuitAleatorio();
   const reloj = { ctx: new Date(HOY), sim: new Date(HOY) };
-  const sim = new ArcaSim({ ahora: () => reloj.sim });
+  const sim = new ArcaSim({ ahora: () => reloj.sim, padron: PADRON_PRUEBA });
   const { certPem, privateKeyPem } = cert();
-  sim.registrarEmisor({ cuit, condicion: o.condicion ?? "RI", ptosVenta: o.ptosVenta ?? [1, 2], certPem });
+  sim.registrarEmisor({ cuit, condicion: o.condicion ?? "RI", ptosVenta: o.ptosVenta ?? [1, 2], certPem, servicios: o.servicios });
 
   // Igual que en producción: el rol de la aplicación (sin BYPASSRLS) y la institución fijada en cada transacción.
   const transaccion: Contexto["transaccion"] = (organizacion, fn) =>
@@ -111,6 +114,7 @@ export async function crearEntorno(db: Db, o: OpcionesEntorno = {}): Promise<Ent
       const real = await base(e);
       return envoltura ? envoltura(real) : real;
     },
+    padron: crearFabricaPadron({ transaccion, keyring, transport: sim.transport, ahora: () => reloj.ctx }),
     almacen,
     ahora: () => reloj.ctx,
   };

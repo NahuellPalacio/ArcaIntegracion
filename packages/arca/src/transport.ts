@@ -23,6 +23,19 @@ export const URLS = {
     homologacion: "https://wswhomo.afip.gov.ar/wsfev1/service.asmx",
     produccion: "https://servicios1.afip.gov.ar/wsfev1/service.asmx",
   },
+  /** Consulta a Padrón Alcance 13 (manual v1.4, 2026-08). */
+  padronA13: {
+    homologacion: "https://awshomo.afip.gov.ar/sr-padron/webservices/personaServiceA13",
+    produccion: "https://aws.afip.gov.ar/sr-padron/webservices/personaServiceA13",
+  },
+  /**
+   * Constancia de inscripción (ex Alcance 5). El manual V.4.1 (2026-03) publica el WSDL en aws[homo].arca.gob.ar; acá se usa
+   * el mismo host sr-padron que el A13 (afip.gov.ar), que el manual del A13 v1.4 sigue documentando.
+   */
+  constanciaInscripcion: {
+    homologacion: "https://awshomo.afip.gov.ar/sr-padron/webservices/personaServiceA5",
+    produccion: "https://aws.afip.gov.ar/sr-padron/webservices/personaServiceA5",
+  },
 } as const;
 
 /** Transporte por defecto: fetch nativo con timeout. Los fallos de red se convierten en ArcaTransportError. */

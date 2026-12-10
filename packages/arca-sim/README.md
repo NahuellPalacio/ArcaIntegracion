@@ -25,6 +25,14 @@ condición de emisor (RI / Monotributo / Exento), numeración, importes, IVA con
 condición de IVA del receptor por clase, ventana de fecha (5 días productos, 10 servicios), comprobante asociado en notas de
 crédito/débito (debe existir), CBU en FCE. Junta **todos** los motivos de rechazo, como ARCA.
 
+**Padrón** — `getPersona` del A13 y `getPersona_v2` de la constancia de inscripción, con la forma de los ejemplos de los
+manuales. Exige el ticket del servicio correspondiente y que `cuitRepresentada` sea la del ticket; responde los errores
+documentados (inexistente, inactiva, id inválido, token inválido). `PADRON_PRUEBA` trae personas inventadas: una obra social
+exenta (30111111118), una prepaga responsable inscripta (30222222229), un monotributista (20333333334) y una CUIT inactiva
+(30444444440); se cargan con `new ArcaSim({ padron: PADRON_PRUEBA })` o `cargarPadron()`. `EmisorSim.servicios` limita qué
+servicios autoriza el WSAA simulado (default: `wsfe` y los dos de padrón). El formato de los SOAP Fault del padrón no está en los
+manuales (los textos sí).
+
 ## Fallas que se pueden programar
 
 ```ts

@@ -8,6 +8,7 @@ Adaptador de ARCA (WSAA + WSFEv1 v4.8). No depende de NestJS ni de la base de da
 - `Wsfev1Client`: `caeSolicitar` (un comprobante por request), `compConsultar`, `compUltimoAutorizado`, `feDummy` y los catálogos (`getCondicionIvaReceptor`, `getPtosVenta`, etc.).
 - Importes siempre como string decimal; la validación local usa BigInt (sin floats).
 - `CondicionIVAReceptorId` es obligatorio (manual 4.8, RG 5616).
+- Padrón (`src/padron.ts`): `PadronA13Client.getPersona` (Consulta a Padrón Alcance 13, manual v1.4: nombre o razón social y los domicilios fiscal y legal/real) y `ConstanciaInscripcionClient.getPersona` (constancia de inscripción `getPersona_v2`, manual V.4.1: impuestos inscriptos). `condicionIvaSugerida()` deduce la condición frente al IVA: 20 (monotributo) y 30 (IVA) salen del manual; 32 (IVA exento) y 34 (no alcanzado) no están en el manual, se toman de lo que usan otras bibliotecas y también se reconocen por la descripción. Cada servicio pide su propio ticket (`ws_sr_padron_a13`, `ws_sr_constancia_inscripcion`) y el certificado tiene que tenerlo autorizado. Los SOAP Fault documentados se traducen a `ArcaPadronError` (`inexistente`, `inactiva`, `no-autorizado`, `invalida`). **No verificado contra ARCA real**: armado según los manuales.
 
 ## Resultado incierto
 
