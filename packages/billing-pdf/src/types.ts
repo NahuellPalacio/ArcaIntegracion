@@ -107,4 +107,9 @@ export interface PdfInput {
   autorizacion: AutorizacionPdf;
   /** Leyenda superior. Default ORIGINAL. */
   copia?: "ORIGINAL" | "DUPLICADO" | "TRIPLICADO";
+  /**
+   * Texto en diagonal sobre cada página, por ejemplo «HOMOLOGACIÓN · SIN VALIDEZ FISCAL» para un comprobante
+   * autorizado en homologación (sin la marca se ve igual a uno real). Sin valor, no hay marca. Hasta 60 caracteres.
+   */
+  marcaAgua?: string;
 }

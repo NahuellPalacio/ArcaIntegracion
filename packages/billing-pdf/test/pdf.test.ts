@@ -211,3 +211,28 @@ describe("no imprime un comprobante fiscal con datos inconsistentes", () => {
     expect(plano((await leerPdf(ok.pdf))[0]!.texto)).toContain("Condición nueva");
   });
 });
+
+describe("marca de agua", () => {
+  const MARCA = "HOMOLOGACIÓN · SIN VALIDEZ FISCAL";
+
+  it("aparece en cada página cuando se pide, y el resto del comprobante no cambia", async () => {
+    const r = await renderComprobantePdf({ ...muestra(11), marcaAgua: MARCA });
+    const paginas = await leerPdf(r.pdf);
+    paginas.forEach((p) => expect(plano(p.texto)).toContain(MARCA));
+    const texto = plano(paginas[0]!.texto);
+    expect(texto).toContain("CAE N°: 70417054367476");
+    expect(paginas[0]!.qr).toEqual([r.qrUrl]);
+  });
+
+  it("sin la opción no hay marca, y con ella el PDF es otro", async () => {
+    const sin = await renderComprobantePdf(muestra(11));
+    const con = await renderComprobantePdf({ ...muestra(11), marcaAgua: MARCA });
+    expect(plano((await leerPdf(sin.pdf))[0]!.texto)).not.toContain("SIN VALIDEZ FISCAL");
+    expect(con.sha256).not.toBe(sin.sha256);
+  });
+
+  it("vacía o de más de 60 caracteres es un error de datos", async () => {
+    await expect(renderComprobantePdf({ ...muestra(11), marcaAgua: "  " })).rejects.toThrow(/marca de agua/);
+    await expect(renderComprobantePdf({ ...muestra(11), marcaAgua: "x".repeat(61) })).rejects.toBeInstanceOf(PdfInputError);
+  });
+});

@@ -8,6 +8,7 @@ import {
   ConflictoIdempotencia,
   EmisorInexistente,
   EstadoInvalido,
+  MARCA_HOMOLOGACION,
   conciliar,
   continuarEmision,
   crearBorrador,
@@ -19,6 +20,7 @@ import {
   sincronizarSecuencia,
 } from "../src";
 import { borrador, claveNueva, crearDb, crearEntorno, emitir, emitirPorFuera, facturaDelGrupo, pedir, type Db, type Entorno } from "./entorno";
+import { leerPdf } from "./pdf";
 
 let db: Db;
 beforeAll(async () => {
@@ -480,6 +482,19 @@ describe("PDF", () => {
     const otra = await generarDocumento(e.ctx, e.org, c.id);
     expect(otra.sha256).toBe(r.documento!.sha256);
     expect(e.almacen.archivos.size).toBe(1); // misma clave: se sobrescribe con lo idéntico
+  });
+
+  it("el PDF de un emisor de homologación lleva la marca de agua; el de producción, no", async () => {
+    const e = await crearEntorno(db); // el entorno de prueba es de homologación
+    const { c } = await emitir(e, 6);
+    const homologacion = await leerPdf((await leerDocumento(e.ctx, e.org, c.id))!.pdf);
+    expect(homologacion.texto).toContain(MARCA_HOMOLOGACION);
+    expect(homologacion.texto).toContain("CAE N°");
+
+    await e.db.update(emisores).set({ ambiente: "produccion" }).where(eq(emisores.id, e.emisorId));
+    expect(await generarDocumento(e.ctx, e.org, c.id)).toMatchObject({ estado: "DISPONIBLE" });
+    const produccion = await leerPdf((await leerDocumento(e.ctx, e.org, c.id))!.pdf);
+    expect(produccion.texto).not.toContain("SIN VALIDEZ FISCAL");
   });
 
   it("no se genera el PDF de un comprobante que no está autorizado", async () => {

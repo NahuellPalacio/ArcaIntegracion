@@ -37,6 +37,8 @@ incierto que ARCA sí procesó se confundiría con una inconsistencia).
 
 **El PDF nunca compromete lo fiscal.** Se genera después de autorizar; si falla (p. ej. al emisor le faltan datos fiscales) queda
 `documentos_comprobante.estado = ERROR` y se regenera con `generarDocumento`, que da el mismo archivo byte a byte.
+Si el emisor es de homologación, el PDF lleva la marca de agua `MARCA_HOMOLOGACION` («HOMOLOGACIÓN · SIN VALIDEZ FISCAL»): tiene CAE y
+QR como uno real, y no se tiene que poder confundir con uno.
 
 **Errores 6xx de ARCA** (token, CUIT, permisos) no dicen nada del comprobante: el intento se descarta y queda PENDIENTE.
 Un error de cabecera de otro tipo (p. ej. punto de venta no habilitado) es un rechazo definitivo.
