@@ -1,4 +1,4 @@
-import { assertComprobante } from "@app/arca";
+import { assertComprobante } from "@nahuellpalacio/arca";
 import {
   comprobanteAsociados,
   comprobanteIva,
@@ -7,7 +7,7 @@ import {
   comprobantes,
   emisores,
   eventosComprobante,
-} from "@app/billing-db";
+} from "@nahuellpalacio/billing-db";
 import { and, asc, eq } from "drizzle-orm";
 import { aPayload, aSolicitudArca, type ContenidoComprobante, type PayloadCongelado } from "./contenido";
 import { ComprobanteInexistente, EmisorInexistente, type Contexto, type Tx } from "./tipos";

@@ -1,8 +1,8 @@
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LoginNoPermitidoError } from "@app/arca";
-import { ArcaSim, crearCertificadoPrueba } from "@app/arca-sim";
+import { LoginNoPermitidoError } from "@nahuellpalacio/arca";
+import { ArcaSim, crearCertificadoPrueba } from "@nahuellpalacio/arca-sim";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CASOS_RECHAZO, cuitDelCertificado, cuitDeSubject, datosEmisorFicticios, ejecutarEmision, redactar, type OpcionesEmision } from "../src/homologacion";
 

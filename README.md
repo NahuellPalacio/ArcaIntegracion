@@ -4,12 +4,12 @@ Monorepo pnpm. Todo se puede probar sin certificado ni conexión a ARCA.
 
 | Paquete | Qué es |
 |---|---|
-| [`@app/arca`](packages/arca) | Adaptador de ARCA: WSAA (firma CMS) y WSFEv1 v4.8. |
-| [`@app/billing-db`](packages/billing-db) | Modelo de datos con RLS por institución, idempotencia, inmutabilidad y transiciones de estado. |
-| [`@app/billing-pdf`](packages/billing-pdf) | PDF y QR de los 27 tipos de comprobante. |
-| [`@app/arca-sim`](packages/arca-sim) | ARCA simulado (WSAA + WSFEv1) con fallas programables. **Es un modelo, no ARCA.** |
-| [`@app/billing-core`](packages/billing-core) | El orquestador de la emisión: idempotencia, resultado incierto, conciliación, numeración, PDF. |
-| [`@app/billing-api`](apps/billing-api) | API HTTP mínima para probar todo. |
+| [`@nahuellpalacio/arca`](packages/arca) | Adaptador de ARCA: WSAA (firma CMS) y WSFEv1 v4.8. |
+| [`@nahuellpalacio/billing-db`](packages/billing-db) | Modelo de datos con RLS por institución, idempotencia, inmutabilidad y transiciones de estado. |
+| [`@nahuellpalacio/billing-pdf`](packages/billing-pdf) | PDF y QR de los 27 tipos de comprobante. |
+| [`@nahuellpalacio/arca-sim`](packages/arca-sim) | ARCA simulado (WSAA + WSFEv1) con fallas programables. **Es un modelo, no ARCA.** |
+| [`@nahuellpalacio/billing-core`](packages/billing-core) | El orquestador de la emisión: idempotencia, resultado incierto, conciliación, numeración, PDF. |
+| [`@nahuellpalacio/billing-api`](apps/billing-api) | API HTTP mínima para probar todo. |
 
 ## Primeros pasos
 
@@ -17,9 +17,9 @@ Monorepo pnpm. Todo se puede probar sin certificado ni conexión a ARCA.
 corepack pnpm@10.28.0 install          # o: npm i -g pnpm@10.28.0
 pnpm test                              # ~420 pruebas
 pnpm typecheck
-pnpm --filter @app/billing-api recorrido     # recorrido guiado de punta a punta; guarda los PDF en apps/billing-api/out
-pnpm --filter @app/billing-api dev           # banco de pruebas con API
-pnpm --filter @app/billing-api emitir-homologacion   # un comprobante de prueba contra ARCA homologación (por defecto solo muestra el plan)
+pnpm --filter @nahuellpalacio/billing-api recorrido     # recorrido guiado de punta a punta; guarda los PDF en apps/billing-api/out
+pnpm --filter @nahuellpalacio/billing-api dev           # banco de pruebas con API
+pnpm --filter @nahuellpalacio/billing-api emitir-homologacion   # un comprobante de prueba contra ARCA homologación (por defecto solo muestra el plan)
 ```
 
 ## Qué está verificado y qué no
@@ -61,7 +61,7 @@ cualquier punto de venta.
 - Notas de débito, comprobantes en moneda extranjera, y los tipos FCE MiPyME y de uso especial.
 - Que el QR se escanee con un celular y con el validador de ARCA (decodifica bien, pero no se escaneó con la app).
 
-**Verificado contra un Postgres real (18, con un pool de conexiones) y el ARCA simulado:** 7 pruebas de concurrencia (`pnpm --filter @app/billing-core test:pg`,
+**Verificado contra un Postgres real (18, con un pool de conexiones) y el ARCA simulado:** 7 pruebas de concurrencia (`pnpm --filter @nahuellpalacio/billing-core test:pg`,
 sin Docker): 8 comprobantes de la misma secuencia a la vez, la misma clave de idempotencia y claves distintas sobre el mismo comprobante,
 un solo login con muchas conexiones, 3 workers simultáneos y aislamiento entre instituciones con conexiones reutilizadas. No se encontró ningún
 defecto. Rompiendo a propósito las protecciones, las pruebas detectan el advisory lock del ticket y el `FOR UPDATE` al reservar el número (carreras
@@ -73,3 +73,23 @@ Y es el simulador de ARCA, no ARCA: lo que se ejercita es la base y el orquestad
 
 `certs/` (clave privada y CSR de homologación) está en `.gitignore`, igual que `*.key`, `*.crt` y `*.pem`. La clave privada
 nunca se pega en un chat ni se sube al repositorio. En la base se guarda cifrada (AES-256-GCM, atada al emisor).
+
+## Publicación en npm
+
+`@nahuellpalacio/arca`, `billing-db`, `billing-pdf`, `billing-core` y `arca-sim` se publican en npm con acceso público; los consume
+PagitoPacientes. `apps/billing-api` no se publica. Cada paquete compila a `dist/` (ESM + `.d.ts`, Node 22) y publica solo `dist/`, el
+README y, en `billing-db`, `drizzle/` (migraciones y journal). Los paquetes se dependen entre sí como `peerDependencies`, para que la
+app tenga una sola copia de cada uno y de `drizzle-orm`.
+
+```
+pnpm build                              # dist/ de cada paquete
+pnpm -r exec pnpm pack --pack-destination ../../tarballs   # para probar los tarballs antes de publicar
+npm login
+pnpm -r publish --access public         # en orden de dependencias; workspace:^ se publica como ^<versión>
+```
+
+Versión en bloque: subir la misma versión en los cinco `package.json` antes de publicar.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE); cada paquete publicado lleva su copia.

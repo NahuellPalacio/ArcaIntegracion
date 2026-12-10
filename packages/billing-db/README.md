@@ -1,4 +1,4 @@
-# @app/billing-db
+# @nahuellpalacio/billing-db
 
 Modelo de datos de la facturación electrónica con ARCA: Drizzle + PostgreSQL con RLS por institución.
 Todo vive en el esquema `facturacion`. Las colas las maneja pg-boss en su propio esquema (`pgboss`), por eso no hay tabla de trabajos acá.
@@ -48,7 +48,7 @@ erDiagram
 ## Cómo se usa
 
 ```ts
-import { withOrg } from "@app/billing-db";
+import { withOrg } from "@nahuellpalacio/billing-db";
 
 // API y workers: siempre dentro de withOrg, con la institución del pedido o del trabajo de pg-boss.
 await withOrg(db, organizacionId, async (tx) => {
@@ -56,7 +56,7 @@ await withOrg(db, organizacionId, async (tx) => {
 });
 ```
 
-La aplicación ejecuta `set local role app_facturacion` dentro de cada transacción (ver `withOrg`): el rol lo crea la migración 0001, sin `BYPASSRLS`, y le da membresía al rol que corre la migración. Esto importa sobre todo en un Postgres administrado (Neon y similares), donde el rol de conexión suele tener `BYPASSRLS`: con `SET ROLE` deja de saltear RLS. Si el rol de conexión no puede crear roles, la migración lo avisa y sigue; en ese caso RLS con `FORCE` rige igual para el dueño de las tablas, pero no para un rol con `BYPASSRLS`. Un superusuario saltea RLS: nunca conectar la app con uno. La ruta de las migraciones se obtiene con `rutaMigraciones()` de `@app/billing-db/migraciones`.
+La aplicación ejecuta `set local role app_facturacion` dentro de cada transacción (ver `withOrg`): el rol lo crea la migración 0001, sin `BYPASSRLS`, y le da membresía al rol que corre la migración. Esto importa sobre todo en un Postgres administrado (Neon y similares), donde el rol de conexión suele tener `BYPASSRLS`: con `SET ROLE` deja de saltear RLS. Si el rol de conexión no puede crear roles, la migración lo avisa y sigue; en ese caso RLS con `FORCE` rige igual para el dueño de las tablas, pero no para un rol con `BYPASSRLS`. Un superusuario saltea RLS: nunca conectar la app con uno. La ruta de las migraciones se obtiene con `rutaMigraciones()` de `@nahuellpalacio/billing-db/migraciones`.
 
 Las claves privadas y los tickets se cifran con `encryptSecret` (AES-256-GCM). El contexto del cifrado ata cada secreto a su institución y emisor.
 

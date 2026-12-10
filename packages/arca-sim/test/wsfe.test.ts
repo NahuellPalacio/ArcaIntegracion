@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ArcaBusinessError, ArcaUncertainResultError, Wsfev1Client } from "@app/arca";
+import { ArcaBusinessError, ArcaUncertainResultError, Wsfev1Client } from "@nahuellpalacio/arca";
 import { CAPTURA, COD, TIPOS, TIPO_POR_ID } from "../src";
 import { CUIT, entorno, solicitud } from "./helpers";
 

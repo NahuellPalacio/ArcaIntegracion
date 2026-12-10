@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { ArcaTransportError, URLS, asArray, esc, isNode, parseXml, str, type CodeMsg, type Transport, type XmlNode } from "@app/arca";
+import { ArcaTransportError, URLS, asArray, esc, isNode, parseXml, str, type CodeMsg, type Transport, type XmlNode } from "@nahuellpalacio/arca";
 import { COD, TIPOS_POR_CONDICION, TIPO_POR_ID, type CondicionEmisor } from "./catalogos";
 import { CAPTURA, type FilaCatalogo } from "./captura-homologacion";
 import { CmsInvalido, verificarCms } from "./cms";

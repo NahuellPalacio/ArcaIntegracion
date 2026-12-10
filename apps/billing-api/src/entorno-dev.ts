@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { ArcaSim, crearCertificadoPrueba, type CondicionEmisor } from "@app/arca-sim";
-import { emisores, type KeyRing } from "@app/billing-db";
-import { AlmacenMemoria, crearFabricaGateway, registrarCredencial, type Contexto } from "@app/billing-core";
+import { ArcaSim, crearCertificadoPrueba, type CondicionEmisor } from "@nahuellpalacio/arca-sim";
+import { emisores, type KeyRing } from "@nahuellpalacio/billing-db";
+import { AlmacenMemoria, crearFabricaGateway, registrarCredencial, type Contexto } from "@nahuellpalacio/billing-core";
 import { crearDbPglite, crearTransaccion } from "./db-pglite";
 
 export { crearDbPglite };

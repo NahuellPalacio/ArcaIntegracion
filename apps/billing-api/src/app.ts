@@ -1,5 +1,5 @@
-import { ArcaValidationError } from "@app/arca";
-import type { ArcaSim } from "@app/arca-sim";
+import { ArcaValidationError } from "@nahuellpalacio/arca";
+import type { ArcaSim } from "@nahuellpalacio/arca-sim";
 import {
   ComprobanteInexistente,
   ConflictoIdempotencia,
@@ -15,7 +15,7 @@ import {
   resolverRevision,
   sincronizarSecuencia,
   type Contexto,
-} from "@app/billing-core";
+} from "@nahuellpalacio/billing-core";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { ZodError } from "zod";
 import { borradorSchema, fallaSchema, pendientesSchema, revisionSchema, secuenciaSchema, ultimoSimSchema } from "./esquemas";

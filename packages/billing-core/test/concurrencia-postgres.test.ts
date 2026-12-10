@@ -8,7 +8,7 @@
  *
  * Qué NO prueban: a ARCA (es el simulador, en el mismo proceso). Lo que se ejercita es la base y el orquestador.
  */
-import { autorizaciones, comprobantes, intentosFiscales, solicitudesEmision } from "@app/billing-db";
+import { autorizaciones, comprobantes, intentosFiscales, solicitudesEmision } from "@nahuellpalacio/billing-db";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { crearBorrador, leerResultado, procesarPendientes } from "../src";

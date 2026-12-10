@@ -1,5 +1,5 @@
 {
-  "name": "@app/billing-api",
+  "name": "@nahuellpalacio/billing-api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,15 +11,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@app/arca": "workspace:*",
-    "@app/billing-core": "workspace:*",
-    "@app/billing-db": "workspace:*",
-    "@app/billing-pdf": "workspace:*",
+    "@nahuellpalacio/arca": "workspace:*",
+    "@nahuellpalacio/billing-core": "workspace:*",
+    "@nahuellpalacio/billing-db": "workspace:*",
+    "@nahuellpalacio/billing-pdf": "workspace:*",
     "fastify": "^5.2.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@app/arca-sim": "workspace:*",
+    "@nahuellpalacio/arca-sim": "workspace:*",
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.20.7",
     "drizzle-orm": "^0.45.4",

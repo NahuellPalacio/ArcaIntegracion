@@ -1,11 +1,39 @@
 {
-  "name": "@app/billing-core",
+  "name": "@nahuellpalacio/billing-core",
   "version": "0.1.0",
-  "private": true,
+  "description": "Orquestador de la emisión de comprobantes con ARCA: idempotencia, resultado incierto, conciliación, numeración, PDF.",
+  "license": "MIT",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NahuellPalacio/ArcaIntegracion.git",
+    "directory": "packages/billing-core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "pnpm build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "test:pg": "node scripts/pg-temporal.mjs test",
@@ -13,20 +41,25 @@
     "pg:stop": "node scripts/pg-temporal.mjs stop",
     "pg:clean": "node scripts/pg-temporal.mjs clean"
   },
-  "dependencies": {
-    "@app/arca": "workspace:*",
-    "@app/billing-db": "workspace:*",
-    "@app/billing-pdf": "workspace:*",
-    "drizzle-orm": "^0.45.4"
+  "peerDependencies": {
+    "drizzle-orm": "^0.45.4",
+    "@nahuellpalacio/arca": "workspace:^",
+    "@nahuellpalacio/billing-db": "workspace:^",
+    "@nahuellpalacio/billing-pdf": "workspace:^"
   },
   "devDependencies": {
-    "@app/arca-sim": "workspace:*",
     "@electric-sql/pglite": "^0.6.1",
+    "@nahuellpalacio/arca": "workspace:^",
+    "@nahuellpalacio/arca-sim": "workspace:*",
+    "@nahuellpalacio/billing-db": "workspace:^",
+    "@nahuellpalacio/billing-pdf": "workspace:^",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
+    "drizzle-orm": "^0.45.4",
     "jsqr": "^1.4.0",
     "pdfjs-dist": "^4.10.38",
     "pg": "^8.23.1",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"

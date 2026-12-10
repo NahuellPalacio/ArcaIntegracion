@@ -1,6 +1,6 @@
 /**
  * Catálogos REALES de ARCA, capturados de homologación el 2026-12-06 con FEParamGet* (smoke con ARCA_CAPTURAR=1).
- * Son datos públicos de catálogo. NO EDITAR A MANO: regenerar con `pnpm --filter @app/arca-sim importar-captura`.
+ * Son datos públicos de catálogo. NO EDITAR A MANO: regenerar con `pnpm --filter @nahuellpalacio/arca-sim importar-captura`.
  */
 export type FilaCatalogo = Readonly<Record<string, string>>;
 

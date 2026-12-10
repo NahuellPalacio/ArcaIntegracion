@@ -1,4 +1,4 @@
-# @app/billing-pdf
+# @nahuellpalacio/billing-pdf
 
 Representación gráfica (PDF) y QR de comprobantes electrónicos **ya autorizados** por ARCA.
 
@@ -10,7 +10,7 @@ Es una función pura de sus datos: no toca ARCA ni la base. Se puede regenerar l
 ## Uso
 
 ```ts
-import { renderComprobantePdf } from "@app/billing-pdf";
+import { renderComprobantePdf } from "@nahuellpalacio/billing-pdf";
 
 const { pdf, sha256, versionPlantilla, qrUrl } = await renderComprobantePdf({
   emisor: { cuit, razonSocial, domicilio, condicionIva: "IVA Responsable Inscripto" },
@@ -21,10 +21,10 @@ const { pdf, sha256, versionPlantilla, qrUrl } = await renderComprobantePdf({
 // pdf: Buffer · sha256 → documentos_comprobante.sha256 · versionPlantilla → documentos_comprobante.version_plantilla
 ```
 
-Los nombres de campo siguen los de las columnas de `@app/billing-db`, así que mapear una fila de Drizzle es directo.
+Los nombres de campo siguen los de las columnas de `@nahuellpalacio/billing-db`, así que mapear una fila de Drizzle es directo.
 Todos los importes son `string` decimal; se operan con BigInt, nunca con floats.
 
-Para ver los 27 tipos con datos ficticios: `pnpm --filter @app/billing-pdf demo ./salida`.
+Para ver los 27 tipos con datos ficticios: `pnpm --filter @nahuellpalacio/billing-pdf demo ./salida`.
 
 ## Tipos de comprobante
 

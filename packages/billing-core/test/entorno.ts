@@ -1,10 +1,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { Wsfev1Client, login } from "@app/arca";
-import { ArcaSim, crearCertificadoPrueba, type CondicionEmisor } from "@app/arca-sim";
-import { emisores, withOrg, type KeyRing } from "@app/billing-db";
-import { facturaDelGrupo } from "@app/billing-pdf";
-import { muestra } from "@app/billing-pdf/muestras";
+import { Wsfev1Client, login } from "@nahuellpalacio/arca";
+import { ArcaSim, crearCertificadoPrueba, type CondicionEmisor } from "@nahuellpalacio/arca-sim";
+import { emisores, withOrg, type KeyRing } from "@nahuellpalacio/billing-db";
+import { facturaDelGrupo } from "@nahuellpalacio/billing-pdf";
+import { muestra } from "@nahuellpalacio/billing-pdf/muestras";
 import { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import type { PgDatabase } from "drizzle-orm/pg-core";
@@ -25,7 +25,7 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Db = PgDatabase<any, any, any>;
 
-/** Postgres real (WASM) con las migraciones de @app/billing-db aplicadas en orden, como en producción. */
+/** Postgres real (WASM) con las migraciones de @nahuellpalacio/billing-db aplicadas en orden, como en producción. */
 export async function crearDb() {
   const pg = new PGlite();
   const dir = new URL("../../billing-db/drizzle/", import.meta.url);

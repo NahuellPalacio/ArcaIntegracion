@@ -1,4 +1,4 @@
-# @app/arca
+# @nahuellpalacio/arca
 
 Adaptador de ARCA (WSAA + WSFEv1 v4.8). No depende de NestJS ni de la base de datos: la app le inyecta el almacén de tickets y el transporte.
 
@@ -19,7 +19,7 @@ Adaptador de ARCA (WSAA + WSFEv1 v4.8). No depende de NestJS ni de la base de da
 - **Un ticket por certificado y servicio:** con uno vigente, ARCA responde `ns1:coe.alreadyAuthenticated` ("El CEE ya posee un TA valido para el acceso al WSN solicitado"). Por eso hay que **guardar el ticket**: si se pierde, no hay forma de pedir otro hasta que venza (12 h). Por la misma razón `ensureTicket` no renueva antes de tiempo (margen 0): un ticket es vigente hasta que vence, porque un login anticipado solo lograría que ARCA lo rechace y demore las emisiones.
 - **FEDummy** responde.
 - **Un catálogo vacío** (p. ej. un CUIT sin puntos de venta para web services) llega como `602 "Sin Resultados: - Metodo FEParamGetPtosVenta"`. `list()` lo trata como lista vacía.
-- **Todos los catálogos `FEParamGet*` se parsean bien** con las respuestas reales (36 tipos de comprobante, 36 de documento, 6 de IVA, 49 monedas, 11 tributos, 3 conceptos, condición IVA del receptor por clase A/B/C). Están capturados en `@app/arca-sim`.
+- **Todos los catálogos `FEParamGet*` se parsean bien** con las respuestas reales (36 tipos de comprobante, 36 de documento, 6 de IVA, 49 monedas, 11 tributos, 3 conceptos, condición IVA del receptor por clase A/B/C). Están capturados en `@nahuellpalacio/arca-sim`.
 - **No existe la clase M**: los códigos 51 a 54 son comprobantes A con leyenda "Operación Sujeta a Retención". La Factura E (19/20/21) no figura en el catálogo de WSFEv1.
 - **`FECompUltimoAutorizado` responde `0` para cualquier punto de venta (1, 2, 99, 12345) y para los 36 tipos**, esté o no registrado: no sirve para saber qué puede emitir un CUIT. (`scripts/sondeo-tipos.ts`.)
 
@@ -42,7 +42,7 @@ ARCA aceptó una Factura B y una C del mismo CUIT, y aprobó un `DocTipo 80` con
 
 ## Qué falta validar contra homologación
 
-Otros códigos de rechazo y observaciones (solo se vieron `10016` y `10242`), y qué tipos admite cada condición de emisor en producción (en homologación, este CUIT emitió B y C). El simulador (`@app/arca-sim`) modela eso de memoria del manual.
+Otros códigos de rechazo y observaciones (solo se vieron `10016` y `10242`), y qué tipos admite cada condición de emisor en producción (en homologación, este CUIT emitió B y C). El simulador (`@nahuellpalacio/arca-sim`) modela eso de memoria del manual.
 
 ```
 ARCA_CUIT=... ARCA_CERT=./homo.crt ARCA_KEY=./homo.key ARCA_PTO_VTA=1 ARCA_CBTE_TIPO=11 pnpm smoke

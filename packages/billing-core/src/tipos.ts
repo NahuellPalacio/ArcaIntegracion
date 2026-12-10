@@ -1,5 +1,5 @@
-import type { CaeResult, CodeMsg, ComprobanteConsultado, ComprobanteInput } from "@app/arca";
-import type { emisores, estadoComprobanteEnum } from "@app/billing-db";
+import type { CaeResult, CodeMsg, ComprobanteConsultado, ComprobanteInput } from "@nahuellpalacio/arca";
+import type { emisores, estadoComprobanteEnum } from "@nahuellpalacio/billing-db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 
 /** Transacción de Drizzle sin atarse a un driver (pg, PGlite...). */

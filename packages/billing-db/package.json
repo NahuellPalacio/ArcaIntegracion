@@ -1,27 +1,59 @@
 {
-  "name": "@app/billing-db",
+  "name": "@nahuellpalacio/billing-db",
   "version": "0.1.0",
-  "private": true,
+  "description": "Modelo de datos de facturación electrónica (Drizzle, Postgres): RLS por institución, idempotencia, inmutabilidad.",
+  "license": "MIT",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./migraciones": "./src/migraciones.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./migraciones": {
+      "types": "./dist/migraciones.d.ts",
+      "import": "./dist/migraciones.js",
+      "default": "./dist/migraciones.js"
+    },
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "drizzle",
+    "!drizzle/meta/*_snapshot.json",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NahuellPalacio/ArcaIntegracion.git",
+    "directory": "packages/billing-db"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "pnpm build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate"
   },
-  "dependencies": {
+  "peerDependencies": {
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.20.7",
     "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
