@@ -195,6 +195,18 @@ describe("rechazo", () => {
     expect(await e.db.select().from(comprobantes).where(eq(comprobantes.organizacionId, e.org))).toHaveLength(0);
   });
 
+  it("un CUIT de receptor con dígito verificador incorrecto no llega a ser borrador (ARCA no lo valida)", async () => {
+    const e = await crearEntorno(db);
+    const base = borrador(e, 1);
+    for (const docNro of ["20000000002", "11111111111", "20000000019"]) {
+      await expect(crearBorrador(e.ctx, e.org, { ...base, receptor: { ...base.receptor, docTipo: 80, docNro } })).rejects.toThrow(/CUIT\/CUIL\/CDI válido/);
+    }
+    expect(await e.db.select().from(comprobantes).where(eq(comprobantes.organizacionId, e.org))).toHaveLength(0);
+    // con un número válido sí se crea y se emite
+    const c = await crearBorrador(e.ctx, e.org, { ...base, receptor: { ...base.receptor, docTipo: 80, docNro: "20000000001" } });
+    expect((await pedir(e, c.id)).estado).toBe("AUTORIZADO");
+  });
+
   it("un error de acceso (6xx) en el envío descarta el intento y deja el comprobante para reintentar", async () => {
     const e = await crearEntorno(db);
     let fallar = true;
@@ -311,6 +323,20 @@ describe("caídas de ARCA y de nuestro proceso", () => {
     e.reloj.ctx = new Date(e.reloj.sim); // ahora nuestro reloj también ve el ticket vencido: renueva
     const [r2] = await procesarPendientes(e.ctx, e.org);
     expect(r2).toMatchObject({ estado: "AUTORIZADO", numero: 2 });
+    expect(e.sim.llamadasA("loginCms")).toHaveLength(2);
+  });
+
+  it("ticket en sus últimos minutos: se usa el que hay, sin pedir otro (ARCA rechaza un login mientras haya un ticket vigente)", async () => {
+    const e = await crearEntorno(db);
+    await emitir(e, 6); // primer login: ticket de 12 h
+    e.avanzar(12 * 3_600_000 - 5 * 60_000); // faltan 5 minutos para que venza
+    const { r } = await emitir(e, 6);
+    expect(r).toMatchObject({ estado: "AUTORIZADO", numero: 2 });
+    expect(e.sim.llamadasA("loginCms")).toHaveLength(1); // no intentó un login que ARCA iba a rechazar con coe.alreadyAuthenticated
+
+    e.avanzar(6 * 60_000); // ahora sí venció: recién ahí se renueva
+    const { r: r3 } = await emitir(e, 6);
+    expect(r3).toMatchObject({ estado: "AUTORIZADO", numero: 3 });
     expect(e.sim.llamadasA("loginCms")).toHaveLength(2);
   });
 

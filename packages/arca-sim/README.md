@@ -66,6 +66,18 @@ un catálogo vacío; que `FECompUltimoAutorizado` responde 0 para cualquier punt
 clase M (51 a 54 son A con leyenda). El simulador solo aplica reglas de emisión a 27 de los 36 tipos (los otros 9 son de uso
 especial: se pueden consultar, no emitir).
 
-Falta contrastar emitiendo en homologación: el formato de `Observaciones`, cómo trata ARCA un punto de venta no registrado al
-emitir, qué tipos admite cada condición de emisor, las ventanas de fecha, y los demás códigos de falla del WSAA (salvo
-`alreadyAuthenticated`, son reconstruidos).
+También real (emitiendo en homologación, 2026-12-06): una Factura C aprobada y su `FECompConsultar`. De ahí salió una corrección:
+el detalle de `FECAESolicitar` se llama `FECAEDetResponse` (el simulador y el parser usaban `FEDetResponse`, y los tests pasaban
+igual). Las respuestas reales están en `packages/arca/test/fixtures`.
+
+Diferencias conocidas con ARCA real que el simulador todavía no reproduce: `FECompConsultar` real devuelve los importes **sin
+decimales** (`1000`; el simulador, `1000.00`), trae `CondicionIVAReceptorId` y `EmisionTipo`, y ARCA real aceptó emitir en un punto
+de venta que `FEParamGetPtosVenta` no lista (el simulador lo rechaza).
+
+Los rechazos reales vistos (`packages/arca/test/fixtures`): `10016` llega en `<Errors>` fuera del detalle (ARCA lo usó también para una
+fecha de 60 días atrás, donde el simulador modela otra ventana de fechas) y `10242` llega en `<Observaciones><Obs>` dentro del detalle
+(valor de `CondicionIVAReceptorId` inexistente; el simulador usa un código propio 90006 para otra regla). ARCA real aceptó una
+Factura B y una C del mismo CUIT, y no validó el dígito verificador del CUIT del receptor (esa validación la hace ahora `@app/arca` antes de enviar): reglas que el simulador modela distinto.
+
+Falta contrastar emitiendo en homologación: otros códigos de rechazo, las ventanas de fecha reales, y los demás códigos de falla del
+WSAA (salvo `alreadyAuthenticated`, son reconstruidos).

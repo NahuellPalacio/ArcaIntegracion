@@ -3,20 +3,59 @@
 
 -- ---------------------------------------------------------------------------------------------
 -- Rol de la aplicación: sin BYPASSRLS. Quien opera el despliegue le da LOGIN o lo agrega a su rol de conexión.
+-- La app ejecuta `set local role app_facturacion` en cada transacción. Eso importa sobre todo en un Postgres
+-- administrado (p. ej. Neon), donde el rol de conexión suele tener BYPASSRLS: con SET ROLE deja de saltear RLS.
+-- Si el rol de conexión no puede crear roles, se avisa y se sigue: RLS con FORCE rige igual para el dueño de
+-- las tablas (solo un superusuario o un rol con BYPASSRLS lo saltea), y la app puede desactivar el SET ROLE.
 -- ---------------------------------------------------------------------------------------------
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_facturacion') THEN
-    CREATE ROLE app_facturacion NOLOGIN;
+    BEGIN
+      -- Desde PG16, quien crea un rol no puede hacer SET ROLE a él salvo que se lo otorgue: createrole_self_grant
+      -- lo hace en el mismo CREATE ROLE. Antes de PG16 el parámetro no existe (se ignora el error).
+      BEGIN
+        EXECUTE 'SET LOCAL createrole_self_grant = ''set''';
+      EXCEPTION WHEN OTHERS THEN
+        NULL;
+      END;
+      CREATE ROLE app_facturacion NOLOGIN;
+      -- Antes de PG16 el creador no queda como miembro: se le da membresía simple (alcanza para SET ROLE).
+      BEGIN
+        IF NOT pg_has_role(current_user, 'app_facturacion', 'MEMBER') THEN
+          EXECUTE format('GRANT app_facturacion TO %I', current_user);
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        NULL; -- el aviso de más abajo lo cuenta
+      END;
+    EXCEPTION WHEN insufficient_privilege THEN
+      RAISE NOTICE 'Sin permiso para crear el rol app_facturacion: se omite. RLS con FORCE rige igual.';
+    END;
   END IF;
+  -- Aviso si el rol existe pero el rol de conexión no puede usarlo (p. ej. lo creó otro rol): la app tendrá
+  -- que correr sin SET ROLE, o hay que darle la membresía con GRANT app_facturacion TO <rol> WITH SET TRUE.
+  BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_facturacion')
+       AND NOT pg_has_role(current_user, 'app_facturacion', 'SET') THEN
+      RAISE NOTICE 'El rol % no puede hacer SET ROLE app_facturacion: darle la membresía con SET o correr la app sin SET ROLE.', current_user;
+    END IF;
+  EXCEPTION WHEN OTHERS THEN
+    NULL; -- antes de PG16 no existe el privilegio SET
+  END;
 END $$;--> statement-breakpoint
 
-GRANT USAGE ON SCHEMA facturacion TO app_facturacion;--> statement-breakpoint
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA facturacion TO app_facturacion;--> statement-breakpoint
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA facturacion TO app_facturacion;--> statement-breakpoint
-ALTER DEFAULT PRIVILEGES IN SCHEMA facturacion GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_facturacion;--> statement-breakpoint
--- Defensa en profundidad: lo que es de solo agregado no se actualiza ni se borra ni con permisos de aplicación.
-REVOKE UPDATE, DELETE ON facturacion.autorizaciones, facturacion.eventos_comprobante FROM app_facturacion;--> statement-breakpoint
-REVOKE DELETE ON facturacion.intentos_fiscales, facturacion.solicitudes_emision FROM app_facturacion;--> statement-breakpoint
+-- Permisos del rol (solo si existe).
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_facturacion') THEN
+    RETURN;
+  END IF;
+  GRANT USAGE ON SCHEMA facturacion TO app_facturacion;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA facturacion TO app_facturacion;
+  GRANT USAGE ON ALL SEQUENCES IN SCHEMA facturacion TO app_facturacion;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA facturacion GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_facturacion;
+  -- Defensa en profundidad: lo que es de solo agregado no se actualiza ni se borra ni con permisos de aplicación.
+  REVOKE UPDATE, DELETE ON facturacion.autorizaciones, facturacion.eventos_comprobante FROM app_facturacion;
+  REVOKE DELETE ON facturacion.intentos_fiscales, facturacion.solicitudes_emision FROM app_facturacion;
+END $$;--> statement-breakpoint
 
 -- ---------------------------------------------------------------------------------------------
 -- Aislamiento por institución. La app ejecuta, dentro de cada transacción:

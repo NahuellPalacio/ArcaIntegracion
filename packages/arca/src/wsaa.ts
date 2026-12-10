@@ -111,7 +111,12 @@ export async function login(p: LoginParams): Promise<Ticket> {
   return parseLoginResponse(res.text);
 }
 
-export function isTicketValid(t: Ticket, now = new Date(), marginSeconds = 600): boolean {
+/**
+ * Un ticket es vigente hasta que vence. El margen por defecto es 0 a propósito: ARCA no entrega un ticket nuevo mientras haya uno
+ * vigente (coe.alreadyAuthenticated), así que "renovarlo antes de tiempo" es imposible y solo lograría que, en los últimos minutos,
+ * un login que ARCA va a rechazar demore las emisiones. Un margen positivo solo sirve si quien lo pide sabe lo que hace.
+ */
+export function isTicketValid(t: Ticket, now = new Date(), marginSeconds = 0): boolean {
   return Date.parse(t.expirationTime) - now.getTime() > marginSeconds * 1000;
 }
 
@@ -134,7 +139,7 @@ export async function ensureTicket(
   params: LoginParams,
   opts: { marginSeconds?: number } = {},
 ): Promise<Ticket> {
-  const margin = opts.marginSeconds ?? 600;
+  const margin = opts.marginSeconds ?? 0; // ver isTicketValid: con ARCA no se puede renovar antes de que venza
   const cached = await store.get();
   if (cached && isTicketValid(cached, params.now ?? new Date(), margin)) return cached;
 

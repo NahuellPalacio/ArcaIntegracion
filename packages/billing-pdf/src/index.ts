@@ -5,4 +5,3 @@ export * from "./qr";
 export * from "./validar";
 export { VERSION_PLANTILLA } from "./plantilla";
 export * from "./render";
-export * from "./muestras";

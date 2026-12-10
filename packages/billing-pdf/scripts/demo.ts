@@ -6,7 +6,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TIPOS_COMPROBANTE, muestra, renderComprobantePdf } from "../src";
+import { TIPOS_COMPROBANTE, renderComprobantePdf } from "../src";
+import { muestra } from "../src/muestras";
 
 const salida = process.argv[2] ?? "out";
 mkdirSync(salida, { recursive: true });

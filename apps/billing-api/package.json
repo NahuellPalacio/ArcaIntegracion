@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx src/dev.ts",
     "recorrido": "tsx scripts/recorrido.ts",
+    "emitir-homologacion": "tsx scripts/emitir-homologacion.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  PdfInputError,
-  TODOS_LOS_TIPOS,
-  VERSION_PLANTILLA,
-  formatMoneda,
-  lineasGravadas,
-  muestra,
-  renderComprobantePdf,
-  type PdfInput,
-} from "../src";
+import { PdfInputError, VERSION_PLANTILLA, formatMoneda, renderComprobantePdf, type PdfInput } from "../src";
+import { TODOS_LOS_TIPOS, lineasGravadas, muestra } from "../src/muestras";
 import { leerPdf, plano } from "./helpers";
 
 describe("PDF de cada tipo de comprobante", () => {
